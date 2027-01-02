@@ -1,0 +1,11 @@
+settings.json
+models/
+llama/
+*.gguf
+*.part
+__pycache__/
+covers_user/
+usage.json
+chats.json
+folders.json
+family.json

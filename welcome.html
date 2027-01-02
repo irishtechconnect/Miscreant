@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Miscreant</title>
+<style>
+body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:radial-gradient(110% 60% at 50% 0,#39ff6a26,transparent 70%),#030906;color:#f4f7f2;font:1.05rem/1.5 system-ui,sans-serif}
+main{width:min(460px,92vw);padding:24px 0;text-align:center}
+img{width:96px;height:96px;border-radius:50%;border:3px solid #39ff6a;object-fit:cover}
+h1{margin:.4em 0;font-style:italic}
+.door{display:block;width:100%;margin-top:14px;padding:22px;text-align:left;font:800 1.35rem system-ui;color:#fff;background:#0b1a12;border:2px solid #39ff6a;border-radius:20px;cursor:pointer}
+.door:nth-of-type(2){border-color:#38c6ff}
+.door small{display:block;font:400 .95rem/1.4 system-ui;opacity:.85;margin-top:4px}
+input{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:14px;font:1.4rem system-ui;text-align:center;letter-spacing:.3em;border-radius:14px;border:1px solid #39ff6a;background:#000;color:#fff}
+.go{margin-top:14px;padding:12px 30px;font:800 1rem system-ui;border:0;border-radius:99px;background:#39ff6a;color:#021006;cursor:pointer}
+.back{display:block;margin:16px auto 0;background:none;border:0;color:#cfd6d0;text-decoration:underline;cursor:pointer;font:inherit}
+.code{font:800 1.7rem ui-monospace,monospace;letter-spacing:.06em;color:#39ff6a;user-select:all}
+.door:nth-of-type(3){border-color:#ffc83d}
+.fine{font-size:.78rem;opacity:.7;margin:18px 0 0}
+#msg{color:#ffc83d;min-height:1.5em}
+body{align-items:flex-start;background:#010502}
+main{position:relative;width:min(480px,100vw);min-height:100dvh;padding:0;display:flex;flex-direction:column}
+.art{display:block;width:100%;height:auto;border:0;border-radius:0}
+.art.top{-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
+.art.foot{margin-top:auto;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+main::before,main::after{content:'';position:absolute;top:23%;bottom:15%;width:2px;background:linear-gradient(#ffc83d,#39ff6a55 25%,#39ff6a55 75%,#ffc83d);box-shadow:0 0 10px #39ff6a}
+main::before{left:2.4%}main::after{right:2.4%}
+#view,#msg{padding:0 6.5%}#msg{margin:0;min-height:0}
+h1{margin:-6px 0 4px;font-size:2rem;text-shadow:0 0 18px #39ff6a66}
+.door{position:relative;margin-top:18px;padding:19px 66px 19px 16px;border-radius:16px;font-size:1.35rem;background:linear-gradient(100deg,#0d2a10,#020a05 60%);border-color:var(--c,#7dff2e);box-shadow:0 0 14px -2px var(--c,#7dff2e),inset 0 0 18px -6px var(--c,#7dff2e)}
+.door:nth-of-type(2){--c:#2fd8ff;border-color:var(--c);background:linear-gradient(100deg,#062430,#020a0a 60%)}
+.door:nth-of-type(3){--c:#ffc83d;border-color:var(--c);background:linear-gradient(100deg,#2a2006,#0a0802 60%)}
+.door small{font-size:.8rem;line-height:1.35}
+.door svg{position:absolute;right:14px;top:50%;translate:0 -50%;width:42px;height:42px;fill:none;stroke:var(--c,#7dff2e);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px var(--c,#7dff2e))}
+.fine{margin:22px 0 0;line-height:1.5}
+.fine::before{content:'';display:block;width:70%;height:2px;margin:0 auto 10px;background:linear-gradient(90deg,transparent,#ffc83d,transparent)}
+</style></head><body><main><img class="art top" src="/covers/welcome-top-banner.webp" alt="Miscreant"><div id="view"></div><p id="msg" role="alert"></p><img class="art foot" src="/covers/welcome-foot-banner.webp" alt=""></main>
+<script>
+const view=document.getElementById('view'),msg=document.getElementById('msg');
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const post=async body=>{const r=await fetch('/api/family',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Error(d.error);return d};
+const show=(title,...kids)=>{msg.textContent='';view.textContent='';view.append(el('h1',{textContent:title}),...kids)};
+const ICONS={Kids:'<path d="M13 13h22c7 0 10 18 7 22s-8-4-11-6H17c-3 2-8 10-11 6s0-22 7-22zM13 21h8M17 17v8M31 19h.1M35 23h.1"/>',Teens:'<path d="M9 11h30v22H9zM4 38h40M21 17l-6 5 6 5M27 17l6 5-6 5"/>',Adults:'<path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11zM18 23h12v10H18zM20 23v-4a4 4 0 018 0v4"/>'};
+const door=(title,sub,onclick)=>{const b=el('button',{className:'door',onclick},title,el('small',{textContent:sub})),k=Object.keys(ICONS).find(k=>title.includes(k));if(k)b.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[k]}</svg>`);return b};
+const pinBox=label=>{const i=el('input',{type:'password',inputMode:'numeric',maxLength:8,placeholder:'••••',autocomplete:'off'});i.setAttribute('aria-label',label);return i};
+const backBtn=()=>el('button',{className:'back',textContent:'Back',onclick:who});
+const go=name=>async()=>{try{await name()}catch(e){msg.textContent=e.message}};
+function who(){sessionStorage.removeItem('mfWho');post({action:'lock'}).catch(()=>{});show("Who's playing?",
+door('🧒 Kids','Ages 8 to 12. Safer models and replies.',go(()=>needPin(async()=>{await post({action:'kids'});area()}))),
+door('🧑‍🎓 Teens','Ages 13 to 17. Standard models, no word filter.',go(()=>needPin(teens))),
+door('🧑 Adults','18 and over. Everything, no filter. Needs the parent PIN.',go(()=>needPin(pin=>pin?enterAdults(pin):askPin('Enter Adults Mode',enterAdults)))));
+fetch('/api/family').then(r=>r.json()).then(s=>{if(view.querySelector('.door'))view.append(el('p',{className:'fine',textContent:`Internet needed once to download a model (smallest: ${s.smallest} GB). It stays on your device and works offline.`}))})}
+const button=(text,onclick)=>el('button',{className:'go',textContent:text,onclick});
+const onEnter=(i,f)=>i.onkeydown=e=>{if(e.key=='Enter')f()};
+async function needPin(next){const s=await(await fetch('/api/family')).json();if(s.pin)return next();
+const a=pinBox('New parent PIN'),b=pinBox('Repeat PIN');
+const save=go(async()=>{if(a.value!=b.value)throw Error('The two PINs do not match.');const r=await post({action:'setup',pin:a.value});showCode(r.code,go(()=>next(a.value)))});
+onEnter(b,save);show('Grown-up: set a parent PIN',el('p',{textContent:'4 to 8 digits. Keep it from the kids.'}),a,b,button('Save PIN',save),backBtn());a.focus()}
+function showCode(code,next){show('Write this down',el('p',{textContent:'Your recovery code. It resets the PIN if you forget it. It is only shown once, so keep it away from the kids.'}),el('p',{className:'code',textContent:code}),button("I've written it down",next))}
+async function teens(){const r=await post({action:'teens'});if(!r.need_pin)return enter('teens');
+askPin('Start Teens Mode',async pin=>{await post({action:'teens',pin});enter('teens')})}
+async function enterAdults(pin){const r=await post({action:'adult',pin});r.code?showCode(r.code,()=>enter('adults')):enter('adults')}
+function askPin(label,done){const a=pinBox('Parent PIN');const ok=go(()=>done(a.value));onEnter(a,ok);
+show('Parent PIN',a,button(label,ok),el('button',{className:'back',textContent:'Forgot PIN?',onclick:forgot}),backBtn());a.focus()}
+function forgot(){const c=el('input',{placeholder:'XXXX-XXXX-XXXX',autocomplete:'off',autocapitalize:'characters',maxLength:20}),a=pinBox('New PIN'),b=pinBox('Repeat new PIN');c.setAttribute('aria-label','Recovery code');c.style.letterSpacing='.08em';
+const reset=go(async()=>{if(a.value!=b.value)throw Error('The two PINs do not match.');const r=await post({action:'recover',code:c.value,pin:a.value});showCode(r.code,who)});
+onEnter(b,reset);show('Reset the PIN',el('p',{textContent:'Enter your recovery code, then a new PIN.'}),c,a,b,button('Reset PIN',reset),backBtn());c.focus()}
+function enter(mode,name='arcade'){sessionStorage.mfWho=mode;sessionStorage.mfArea=name;if(mode=='adults')localStorage.setItem('adult','1');location.replace('/')}
+function area(){show('What are we doing?',door('🎮 Arcade','Games, characters and banter.',()=>enter('kids')),door('🎓 Education','Lessons and subjects. Nothing locked.',()=>enter('kids','edu')),backBtn())}
+who();
+</script></body></html>

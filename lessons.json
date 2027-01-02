@@ -1,0 +1,470 @@
+{
+ "ai": {
+  "title": "AI Basics",
+  "icon": "🧠",
+  "items": [
+   {
+    "q": "What is an AI?",
+    "a": "AI means computer programs that do jobs we link with thinking, like answering questions or spotting what's in a photo. The kind you're chatting with has learned patterns from lots of writing. It isn't alive and it has no feelings."
+   },
+   {
+    "q": "What is an AI model?",
+    "a": "A model is one big file full of numbers, plus a recipe for using them. Your words go in, the numbers do lots of sums, and words come out. In Miscreant, each character card is a different model."
+   },
+   {
+    "q": "What are weights?",
+    "a": "Weights are the numbers inside the model. Each one says how strongly one bit of information should affect the next. Think of millions of tiny volume dials, all set during training."
+   },
+   {
+    "q": "What are parameters?",
+    "a": "Parameters are all the adjustable numbers in a model. Weights are most of them. A '2B' model has about two billion. More can mean smarter, but it also needs more memory and runs slower."
+   },
+   {
+    "q": "How does an AI learn?",
+    "a": "By guessing and correcting. It is shown some text, guesses the next piece, checks the real answer and nudges its numbers a tiny bit. This happens over and over, an enormous number of times. That's called training."
+   },
+   {
+    "q": "What is a token?",
+    "a": "A token is a chunk of text: a whole word, part of a word or a punctuation mark. A model reads and writes in tokens, one at a time. Speed is measured in tokens per second."
+   },
+   {
+    "q": "What is an AI made of, physically?",
+    "a": "On your device it is stored as bits, billions of tiny on and off states in memory chips. The processor reads them and does the sums using electricity, which is why your phone gets warm."
+   },
+   {
+    "q": "Is it like a brain?",
+    "a": "Only loosely. The idea of connected units was inspired by brain cells, but a model is maths running on chips. Your brain is living tissue that keeps learning all day. A model's numbers don't change while you chat with it."
+   },
+   {
+    "q": "Why can an AI be wrong?",
+    "a": "It predicts what sounds likely, and that isn't the same as checking what's true. It can say something false very confidently. People call this hallucination. Check anything that matters."
+   },
+   {
+    "q": "What is context?",
+    "a": "Context is what the model can see right now: your chat and any instructions. It has a size limit, so in a long chat the oldest parts drop out of view."
+   },
+   {
+    "q": "What is quantisation?",
+    "a": "It's shrinking a model by storing its numbers less precisely, like rounding them. The file gets much smaller and quicker to run, with a little quality lost. Q4 in a file name means about 4 bits per number."
+   },
+   {
+    "q": "What does offline AI mean?",
+    "a": "The model runs on your own device, so you can chat without the internet once it's downloaded. Online AI sends your words to someone else's computer to get the answer."
+   }
+  ],
+  "colour": "#39ff6a",
+  "safety": false
+ },
+ "it": {
+  "title": "IT and Networking",
+  "icon": "🌐",
+  "colour": "#38c6ff",
+  "safety": false,
+  "items": [
+   {
+    "q": "What is a computer network?",
+    "a": "Two or more devices that can send data to each other. Your phone and home router make a small one."
+   },
+   {
+    "q": "What does a router do?",
+    "a": "It passes data between networks, such as your home and your internet provider. A home router usually does Wi-Fi and switching too."
+   },
+   {
+    "q": "What is an IP address?",
+    "a": "A number that says where to send data on a network, a bit like a postal address. An example is 192.168.1.10."
+   },
+   {
+    "q": "What is DNS?",
+    "a": "The internet's phone book. It turns a name like example.com into an IP address."
+   },
+   {
+    "q": "What is Wi-Fi?",
+    "a": "A way of networking by radio instead of cables. The internet is something else: Wi-Fi can work with no internet at all."
+   },
+   {
+    "q": "What is a bit and a byte?",
+    "a": "A bit is a single 0 or 1. A byte is 8 bits. Internet speeds are usually in bits per second, and file sizes in bytes."
+   },
+   {
+    "q": "What is an operating system?",
+    "a": "The main software that runs a device and lets apps use it. Linux, Windows and Android are examples."
+   },
+   {
+    "q": "What makes a good password?",
+    "a": "Long and different for every account. Three or four random words work well. A password manager remembers them for you, and two-step login adds a second lock."
+   }
+  ]
+ },
+ "science": {
+  "title": "Science",
+  "icon": "🔬",
+  "colour": "#b45cff",
+  "safety": false,
+  "items": [
+   {
+    "q": "What is science?",
+    "a": "A way of finding out how things work: ask a question, test it, look at the results and be ready to change your mind."
+   },
+   {
+    "q": "What are things made of?",
+    "a": "Atoms. They join to make molecules. Water is two hydrogen atoms and one oxygen atom, written H2O."
+   },
+   {
+    "q": "What are solids, liquids and gases?",
+    "a": "Three states of matter. A solid keeps its shape, a liquid takes the shape of its container and a gas spreads to fill it."
+   },
+   {
+    "q": "What is gravity?",
+    "a": "The pull between things that have mass. It keeps your feet on the ground and the Earth going round the Sun."
+   },
+   {
+    "q": "What is electricity?",
+    "a": "Electric charge, and the energy it carries when it flows round a circuit. Mains electricity can kill, so never open plugs or sockets to explore."
+   },
+   {
+    "q": "What is a cell?",
+    "a": "The smallest living unit. Some living things are one cell. You are made of trillions."
+   },
+   {
+    "q": "How do plants make food?",
+    "a": "By photosynthesis. Using light, they turn carbon dioxide and water into sugar and give off oxygen."
+   },
+   {
+    "q": "Why do we have day and night?",
+    "a": "The Earth spins once about every 24 hours. It is day on the side facing the Sun and night on the other."
+   }
+  ]
+ },
+ "maths": {
+  "title": "Maths",
+  "icon": "➗",
+  "colour": "#ffc83d",
+  "safety": false,
+  "items": [
+   {
+    "q": "What is a percentage?",
+    "a": "A number out of 100. 25% of 80 is 20. Quick trick: find 10% by dividing by 10, then build from there."
+   },
+   {
+    "q": "What is a fraction?",
+    "a": "Equal parts of a whole. Three quarters means the whole is cut into 4 and you have 3 of them."
+   },
+   {
+    "q": "How do I work out an area?",
+    "a": "For a rectangle, multiply length by width. A bed 3 m by 2 m covers 6 square metres."
+   },
+   {
+    "q": "What is an average?",
+    "a": "Often the mean: add the values and divide by how many there are. For 2, 4 and 9 that is 15 divided by 3, which is 5."
+   },
+   {
+    "q": "What is algebra?",
+    "a": "Using letters for unknown numbers. If x + 3 = 10, take 3 from both sides and x = 7."
+   },
+   {
+    "q": "What is probability?",
+    "a": "How likely something is, from 0 (never) to 1 (certain). A fair coin lands heads with probability one half."
+   },
+   {
+    "q": "What is a right angle triangle rule?",
+    "a": "Pythagoras: square the two short sides, add them, and you get the square of the long side. 3, 4 and 5 is the classic set, handy for marking a square corner."
+   }
+  ]
+ },
+ "business": {
+  "title": "Business",
+  "icon": "💼",
+  "colour": "#ff9a1f",
+  "safety": false,
+  "items": [
+   {
+    "q": "What is a business?",
+    "a": "Providing something people will pay for. The test is simple: does it solve a real problem for someone?"
+   },
+   {
+    "q": "What is profit?",
+    "a": "What is left after costs. Sell for €10 what costs you €6 in total and the profit is €4."
+   },
+   {
+    "q": "What is cash flow?",
+    "a": "The timing of money in and out. A business can show a profit and still run out of cash if customers pay late."
+   },
+   {
+    "q": "How do I price something?",
+    "a": "Add up materials, your time and overheads, then add a margin. Check what others charge. Too cheap can be as risky as too dear."
+   },
+   {
+    "q": "How do I find customers?",
+    "a": "Start by talking to the people who have the problem. Ask what they do now and what it costs them, before you build much."
+   },
+   {
+    "q": "What is a business plan?",
+    "a": "A short page or two: what you sell, who buys it, what it costs, how they hear of you and what you will do first."
+   },
+   {
+    "q": "What records should I keep?",
+    "a": "Every sale and every expense, with receipts. In Ireland, check Revenue's rules or ask an accountant about registering and tax."
+   }
+  ]
+ },
+ "selfsuff": {
+  "title": "Self-Sufficiency",
+  "icon": "🌾",
+  "colour": "#9dff2e",
+  "safety": true,
+  "items": [
+   {
+    "q": "Where do I start?",
+    "a": "Pick one thing you already use often, such as herbs, eggs or bread, and learn it well before adding another."
+   },
+   {
+    "q": "How do I bake simple bread?",
+    "a": "Brown or white soda bread needs flour, bread soda, salt and buttermilk. Mix gently and bake hot. No kneading or waiting for yeast."
+   },
+   {
+    "q": "How can I store food safely?",
+    "a": "Freezing, drying and proper pickling all work. Home canning of low-acid food can cause botulism if done wrong, so follow a tested method."
+   },
+   {
+    "q": "What is composting?",
+    "a": "Letting kitchen and garden waste rot into food for the soil. Mix greens like peelings with browns like cardboard and dry leaves."
+   },
+   {
+    "q": "Can I collect rainwater?",
+    "a": "Yes, a water butt is great for the garden. Do not drink it untreated."
+   },
+   {
+    "q": "What about keeping hens?",
+    "a": "They need a dry, fox-proof house, fresh water, feed and daily care. Check the registration rules with the Department of Agriculture first."
+   },
+   {
+    "q": "What should a home keep for a power cut?",
+    "a": "Drinking water, long-life food, a torch, batteries, a charged power bank, any needed medicines and a way to keep warm safely."
+   }
+  ]
+ },
+ "diy": {
+  "title": "D.I.Y.",
+  "icon": "🔨",
+  "colour": "#ff6a3d",
+  "safety": true,
+  "items": [
+   {
+    "q": "What tools do I need first?",
+    "a": "A hammer, screwdrivers, tape measure, spirit level, adjustable spanner, pliers and a hand saw cover a lot of jobs."
+   },
+   {
+    "q": "Why measure twice?",
+    "a": "Because you can trim a long piece but you can't stretch a short one."
+   },
+   {
+    "q": "How do I hang a shelf?",
+    "a": "Check what the wall is made of, use a detector for hidden cables and pipes, choose fixings for that wall and level before drilling."
+   },
+   {
+    "q": "What is the difference between a nail and a screw?",
+    "a": "A nail is hammered in and holds well against sideways force. A screw grips with its thread and can be taken out again."
+   },
+   {
+    "q": "What should I know about home water?",
+    "a": "Find your stopcock before you need it. Turning it off can save a flooded floor."
+   },
+   {
+    "q": "What about electrics?",
+    "a": "Leave wiring to a registered electrician. Mains electricity can kill, and poor work can start fires."
+   },
+   {
+    "q": "How do I stay safe?",
+    "a": "Eye protection, sharp tools, a clear space and no rushing. Children need an adult with them."
+   }
+  ]
+ },
+ "garden": {
+  "title": "Horticulture",
+  "icon": "🌱",
+  "colour": "#2fd07a",
+  "safety": true,
+  "items": [
+   {
+    "q": "What do plants need?",
+    "a": "Light, water, air, warmth and nutrients. Most trouble comes from too little light or too much water."
+   },
+   {
+    "q": "What is easy to grow first?",
+    "a": "Lettuce, radishes, chives, peas and potatoes are forgiving choices in Ireland."
+   },
+   {
+    "q": "When do I sow?",
+    "a": "Many crops go in from March to May. Tender ones wait until frost has passed. Read the seed packet."
+   },
+   {
+    "q": "What is good soil?",
+    "a": "Crumbly, drains well and holds some moisture. Adding compost helps both heavy clay and light sandy soil."
+   },
+   {
+    "q": "How do potatoes work?",
+    "a": "Plant seed potatoes in spring, earth them up as they grow and watch for blight in warm, damp weather."
+   },
+   {
+    "q": "What is crop rotation?",
+    "a": "Moving plant families to a new bed each year, which slows the build-up of pests and disease."
+   },
+   {
+    "q": "Are any garden plants poisonous?",
+    "a": "Yes, including foxglove, yew, daffodil bulbs and rhubarb leaves. Never eat a plant unless you are sure what it is."
+   }
+  ]
+ },
+ "survival": {
+  "title": "Survival and Scouts",
+  "icon": "🧭",
+  "colour": "#c9a36b",
+  "safety": true,
+  "items": [
+   {
+    "q": "What do I do in an emergency?",
+    "a": "Check it is safe, then call 112 or 999. Say where you are, what happened and who is hurt. Stay on the line."
+   },
+   {
+    "q": "What if I am lost outdoors?",
+    "a": "Stop and stay calm. Stay put, keep warm and dry and use your phone. In the hills, ring 112 or 999, ask for the Gardaí and then Mountain Rescue. Six whistle blasts is a call for help."
+   },
+   {
+    "q": "What do I pack for a hike?",
+    "a": "Map and compass, charged phone, whistle, torch, warm and waterproof layers, food, water and a small first aid kit. Tell someone your route and return time."
+   },
+   {
+    "q": "First aid for a burn?",
+    "a": "Cool it under cool running water for 20 minutes. No ice or butter. Get medical help if it is deep, large, on the face or hands, or on a child."
+   },
+   {
+    "q": "First aid for heavy bleeding?",
+    "a": "Press firmly on the wound with a clean cloth and keep pressing. Call 112 or 999."
+   },
+   {
+    "q": "How do I make water safer?",
+    "a": "Boil it hard for at least one minute and let it cool. Boiling kills germs but does not remove chemicals."
+   },
+   {
+    "q": "Can I eat wild plants and mushrooms?",
+    "a": "Not unless an expert has shown you and you are certain. Some Irish plants, such as hemlock water dropwort, can kill."
+   },
+   {
+    "q": "Fire safety when camping?",
+    "a": "Never bring a barbecue, camping stove or generator into a tent or indoors: carbon monoxide can kill. Put fires fully out."
+   }
+  ]
+ },
+ "wellbeing": {
+  "title": "Wellbeing",
+  "icon": "🌿",
+  "colour": "#7fe0d0",
+  "safety": true,
+  "items": [
+   {
+    "q": "How can I calm down quickly?",
+    "a": "Breathe out slowly, longer than you breathe in, a few times. Notice five things you can see."
+   },
+   {
+    "q": "Why does sleep matter?",
+    "a": "It helps memory, mood and health. A regular bedtime and screens away beforehand both help."
+   },
+   {
+    "q": "How does moving help?",
+    "a": "A walk outside can lift your mood and help you sleep. It doesn't need to be a sport."
+   },
+   {
+    "q": "Why talk to someone?",
+    "a": "Saying a worry out loud often makes it easier to handle. Pick someone you trust."
+   },
+   {
+    "q": "What makes a good friend?",
+    "a": "Listening, being honest, keeping their word and being kind when it isn't easy."
+   },
+   {
+    "q": "Where can I get help?",
+    "a": "A GP, or Samaritans free on 116 123. Under 18s can ring Childline on 1800 66 66 66. In danger now, ring 112 or 999."
+   }
+  ]
+ },
+ "library": {
+  "title": "Reading and Writing",
+  "icon": "✏️",
+  "colour": "#ff7ac0",
+  "safety": false,
+  "items": [
+   {
+    "q": "What makes a story?",
+    "a": "Someone who wants something, something in the way, and what they do about it."
+   },
+   {
+    "q": "How do I start a book?",
+    "a": "Write one sentence saying who it is about and what they want. Then list five things that could happen."
+   },
+   {
+    "q": "How do I get past a blank page?",
+    "a": "Write a bad first line on purpose. You can fix words that exist."
+   },
+   {
+    "q": "What is a paragraph?",
+    "a": "A group of sentences about one idea. Start a new one when the idea, time, place or speaker changes."
+   },
+   {
+    "q": "How do I read a hard word?",
+    "a": "Break it into sounds or chunks, say them, then blend. Read the whole sentence again to check it makes sense."
+   },
+   {
+    "q": "Their, there or they're?",
+    "a": "Their means belonging to them. There is a place. They're is short for they are."
+   }
+  ]
+ },
+ "advanced": {
+  "title": "Advanced Networking",
+  "icon": "🎯",
+  "colour": "#ff4d4d",
+  "safety": false,
+  "items": [
+   {
+    "q": "What are the OSI layers?",
+    "a": "From 1 to 7: Physical, Data Link, Network, Transport, Session, Presentation, Application. Switches mainly work at 2 and routers at 3."
+   },
+   {
+    "q": "TCP or UDP?",
+    "a": "TCP sets up a connection and resends lost data. UDP just sends, with less delay, which suits live voice and DNS lookups."
+   },
+   {
+    "q": "What does /24 mean?",
+    "a": "The first 24 bits are the network part, a mask of 255.255.255.0. That leaves 256 addresses, 254 usable for hosts."
+   },
+   {
+    "q": "How do I size a subnet?",
+    "a": "Usable hosts = 2 to the power of the host bits, minus 2. A /26 has 6 host bits, so 62 hosts."
+   },
+   {
+    "q": "What are the private IPv4 ranges?",
+    "a": "10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16."
+   },
+   {
+    "q": "What is a VLAN?",
+    "a": "A way to split one physical switched network into separate logical ones. Traffic between VLANs needs a router or layer 3 switch."
+   },
+   {
+    "q": "What is a trunk link?",
+    "a": "A link that carries several VLANs, marking frames with 802.1Q tags."
+   },
+   {
+    "q": "What does STP do?",
+    "a": "Spanning Tree Protocol blocks redundant switch paths so that frames can't loop for ever."
+   },
+   {
+    "q": "What is OSPF?",
+    "a": "A link-state routing protocol. Routers share information about their links and each works out the shortest paths."
+   },
+   {
+    "q": "What is NAT?",
+    "a": "Network address translation rewrites addresses, most often so many private devices can share one public IPv4 address."
+   }
+  ]
+ }
+}
