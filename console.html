@@ -126,7 +126,7 @@ body[data-code=terminal] .code{--bg:#000;--fg:#3dff6e;--c:#1f9e45;--s:#b6ff8a;--
 <div id="footlinks" hidden><a href="https://irishtechconnect.com" target="_blank" rel="noopener">Irish Tech Connect</a><a href="https://github.com/irishtechconnect/Miscreant" target="_blank" rel="noopener">Miscreant on GitHub</a><a href="https://waffler.click" target="_blank" rel="noopener">Waffler.Click</a><small>These links open websites and need the internet.</small></div>
 <p>Chats with downloaded models stay on this device. The internet is needed to download models and for anything online.</p>
 <p>Runs on llama.cpp. Models belong to their makers, each under its own licence: Qwen (Alibaba), Llama (Meta, Built with Llama), SmolLM2 (Hugging Face), Phi (Microsoft), Dolphin (Cognitive Computations).</p>
-<p><b>Miscreant v1 RC41</b> by Irish Tech Connect</p>
+<p><b>Miscreant v1 RC42</b> by Irish Tech Connect</p>
 </footer>
 </main>
 <div id="menu" hidden role="dialog" aria-label="Choose AI model">
@@ -1342,4 +1342,8 @@ first();document.body.append(box);card.querySelector('button:last-of-type').focu
 row.append(btn('♻️ Reset everything',reset,'go wipe'));
 })();
 </script>
+<style>
+/* colour themes keep the loader dark in Light mode too, so its buttons must follow the theme */
+:root[data-skin]:not([data-skin=neon]) #menu#menu button:not(.cover):not(.pulse){background:var(--card);color:var(--ink);border-color:var(--a1)}
+</style>
 </body></html>
