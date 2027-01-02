@@ -14,6 +14,7 @@ from pathlib import Path
 import kids
 
 HERE = Path(__file__).parent
+ENABLED = "com.termux" not in sys.prefix  # M-Cartridges are off on Android, which scans plain folders
 SETTINGS, OLD_FOLDERS = HERE / "settings.json", HERE / "folders.json"
 DEPTH = 6  # folder levels searched inside a cartridge
 _default = None
@@ -68,7 +69,7 @@ def _save(data):
 
 def save_dir():
     """Where downloads go. Falls back to the built-in slot if the chosen one has been pulled out."""
-    chosen = _load().get("dir")
+    chosen = _load().get("dir") if ENABLED else None
     return Path(chosen) if chosen and Path(chosen).is_dir() else _default
 
 
@@ -169,7 +170,8 @@ def insert(path):
     inside = next((r for r, _ in roots() if covers(r, p)), None)
     if inside:
         raise ValueError(f"Already in your console: it is part of {label(inside)}.")
-    data["carts"].append({"path": str(p), "kids": None})
+    # Without cartridges an adult adds a plain folder, and the Kids and Teens name rules cover it
+    data["carts"].append({"path": str(p), "kids": None if ENABLED else "all"})
     _save(data)
     return str(p)
 
@@ -238,6 +240,8 @@ def drives():
 
 def detected():
     """Removable drives holding modules that have not been inserted yet."""
+    if not ENABLED:
+        return []
     have = [r for r, _ in roots()]
     out = []
     for p in drives():

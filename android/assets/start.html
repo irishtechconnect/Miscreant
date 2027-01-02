@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;background:#030906;color:#f1f6f2;font:16px/1.5 sans-serif;padding:24px;box-sizing:border-box;text-align:center}
+h1{font-style:italic;font-weight:900;letter-spacing:.06em;margin:0 0 8px}button{font:600 1rem sans-serif;border-radius:99px;border:2px solid #39ff6a;background:#39ff6a;color:#04210d;padding:13px 22px;margin:6px}
+button.alt{background:none;color:#39ff6a}pre{background:#000;border-radius:12px;padding:12px;text-align:left;white-space:pre-wrap;word-break:break-all;user-select:all;color:#d6ffe0;font-size:.8rem}#help{display:none}p{color:#a9bdb0}</style>
+<h1>MISCREANT</h1><p id="msg">Powering up the console...</p>
+<div id="help">
+<p><b>One-time setup.</b> Install Miscreant in Termux first, then run this in Termux:</p>
+<pre id="cmd">mkdir -p ~/.termux &amp;&amp; echo "allow-external-apps=true" &gt;&gt; ~/.termux/termux.properties &amp;&amp; termux-reload-settings</pre>
+<button class="alt" onclick="Android.copy(document.getElementById('cmd').textContent)">Copy command</button>
+<p>Then allow this app to run Termux commands: Settings, Apps, Miscreant, Permissions, Additional permissions.</p>
+<button onclick="Android.retry()">Try again</button>
+<button class="alt" onclick="Android.termux()">Open Termux</button>
+</div>
+<script>function help(t){document.getElementById('msg').textContent=t;document.getElementById('help').style.display='block'}</script>

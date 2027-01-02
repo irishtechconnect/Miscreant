@@ -113,6 +113,7 @@ body[data-code=terminal] .code{--bg:#000;--fg:#3dff6e;--c:#1f9e45;--s:#b6ff8a;--
 .code pre{margin:0;padding:10px 12px;overflow-x:auto;font:13px/1.5 monospace;color:var(--ink-code,var(--fg));white-space:pre}
 .code pre i{font-style:normal;color:var(--c)}
 .code pre .s{color:var(--s)}.code pre .n{color:var(--n)}.code pre .k{color:var(--k);font-weight:bold}.code pre .t{color:var(--t)}
+#intro.vh{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style><script>try{document.documentElement.dataset.skin=localStorage.getItem('skin')||'emerald'}catch{document.documentElement.dataset.skin='emerald'}</script>
 </head><body><main>
 <header><b style="letter-spacing:.18em">MISCREANT</b><span id="equipped"></span><button id="cog" aria-label="Settings" style="background:none;font-size:1.5rem">⚙️</button></header>
@@ -168,8 +169,8 @@ $('name').textContent=nice(m[0]);$('count').textContent=`Module ${cur+1} of ${M.
 document.documentElement.style.setProperty('--hue',m[1]);
 $('desc').textContent=m[4];
 $('stats').innerHTML=!m[5]?'':['Speed','Reasoning','Creativity'].map((s,k)=>`<span>${s}</span><meter min="0" max="10" value="${m[5][k]}" aria-label="${s}"></meter>`).join('');
-const need=lockOf(m);$('equip').textContent=need?`🔒 Unlocks at ${need} XP (you have ${xpNow()})`:m[10]?`Download now (${m[10].size} GB)`:'Insert';$('equip').classList.toggle('pulse',!need&&cur!=used);showMaker(M[cur][10]);$('intro').textContent=m[9]||''}
-function equip(){if(M[cur][10]||lockOf(M[cur])||!adultOk(M[cur]))return;used=cur;window.preload?.(M[cur]);$('equipped').textContent='Inserted: '+M[used][0];if(window.CMDSready)showHero(M[used])}
+const need=lockOf(m);$('equip').textContent=need?`🔒 Unlocks at ${need} XP (you have ${xpNow()})`:m[10]?`Download now (${m[10].size} GB)`:'Insert';$('equip').classList.toggle('pulse',!need&&cur!=used);showMaker(M[cur][10]);$('intro').textContent=m[9]||'';$('intro').classList.toggle('vh',!!m[8])}
+function equip(){if(M[cur][10]||lockOf(M[cur])||!adultOk(M[cur]))return;used=cur;window.preload?.(M[cur]);$('equipped').textContent='Inserted: '+nice(M[used][0]);if(window.CMDSready)showHero(M[used])}
 const show=o=>{$('menu').hidden=!o;document.querySelector('main').inert=o;if(o){pick(used);refresh();$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('equip').focus()}else $('choose').focus()};
 $('choose').onclick=()=>show(true);$('back').onclick=()=>show(false);$('prev').onclick=()=>pick(cur-1);$('next').onclick=()=>pick(cur+1);
 let x0;$('row').onpointerdown=e=>x0=e.clientX;$('row').onpointerup=e=>{const d=e.clientX-x0;if(Math.abs(d)>40)pick(cur+(d<0?1:-1))};
@@ -609,7 +610,9 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 function backup(threads,all){const data={threads};if(all){for(const k of [...NUMS,...SETS,...EXTRA,'spent','votes','vs'])data[k]=read(k,null);data.look={};for(const k of LOOK)data.look[k]=localStorage.getItem(k)}
 const text=threads.map(t=>`=== ${t.title} ===\n`+t.turns.map(([q,who,a])=>`You: ${q}\n${who}: ${a}\n`).join('\n')).join('\n');
 save(`miscreant-${all?'backup':'chat'}-${new Date().toISOString().slice(0,10)}.txt`,`${all?`XP: ${read('xp',0)}  Replies: ${read('msgs',0)}\n\n`:''}${text}\n${MARK}\n${JSON.stringify(data)}`,'text/plain')}
-async function restore(file){try{const d=JSON.parse((await file.text()).split(MARK)[1]);
+async function restore(file){try{const part=(await file.text()).split(MARK)[1];
+if(!part)return toast('❌ That is not a Miscreant backup file');
+const d=JSON.parse(part);
 const good=(d.threads||[]).filter(t=>typeof t.id=='string'&&typeof t.title=='string'&&Array.isArray(t.turns)&&t.turns.every(x=>Array.isArray(x)&&x.length==3&&x.every(v=>typeof v=='string')));
 const have=read('threads',[]);write('threads',[...good,...have.filter(h=>!good.some(g=>g.id==h.id))].slice(0,50));
 for(const k of EXTRA)if(d[k]!=null&&localStorage.getItem(k)==null)write(k,d[k]);
@@ -618,11 +621,11 @@ for(const k of [...NUMS,'spent'])if(d[k]!=null)write(k,Math.max(read(k,0),+d[k]|
 for(const k of SETS)if(Array.isArray(d[k]))write(k,[...new Set([...read(k,[]),...d[k]])]);
 for(const k of ['votes','vs'])if(d[k]){const v=read(k,{});for(const [n,c] of Object.entries(d[k]))v[n]=Math.max(v[n]||0,+c||0);write(k,v)}
 for(const t of good)await fetch('/api/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:t.id,messages:t.turns.flatMap(x=>[x[0],x[2]])})});
-toast('✅ Backup restored');setTimeout(()=>location.reload(),900)}catch{toast('❌ That is not a Miscreant backup file')}}
+toast('✅ Backup restored');setTimeout(()=>location.reload(),900)}catch(e){toast('❌ Restore failed: '+e.message)}}
 function unlock(code){const k=CODES[code.trim().toUpperCase()];if(k===undefined)return toast('❌ Wrong code');write('codes',[...new Set([...read('codes',[]),k])]);toast('🔓 Cheat accepted!');setTimeout(()=>location.reload(),900)}
 (()=>{const mk=(t,p)=>Object.assign(document.createElement(t),p),sets=$('sets');
 const out=mk('button',{className:'go',textContent:'⬇ Back up everything',onclick:()=>backup(read('threads',[]),true)});
-const file=mk('input',{type:'file',accept:'.txt'});file.onchange=()=>file.files[0]&&restore(file.files[0]);
+const file=mk('input',{type:'file',accept:'.txt'});file.onchange=()=>file.files[0]&&restore(file.files[0]).finally(()=>file.value='');
 const code=mk('input',{placeholder:'Cheat code, then Enter',autocomplete:'off'});code.onkeydown=e=>{if(e.key=='Enter')unlock(code.value)};
 const go=mk('button',{className:'go',textContent:'🔑 Unlock',onclick:()=>unlock(code.value)});
 sets.append(mk('h2',{textContent:'Backup'}),out,mk('p',{textContent:'Restore from a .txt backup:'}),file,mk('h2',{textContent:'Unlock'}),code,go);
@@ -1338,7 +1341,7 @@ KEYS.forEach(k=>localStorage.removeItem(k));location.replace('/')
 card.replaceChildren(mk('h2',{textContent:'⚠️ Last warning'}),mk('h3',{textContent:'You will lose'}),
 ul([['⚡','All XP and your level'],['💬','All your chats'],['🔒','Unlocked models lock again'],['🕹️','Arcade locks again'],['🃏','Your character cards'],['🏆','Scores, streak and Daily Quest'],['🎨','Your theme and look']]),
 mk('h3',{textContent:'You will keep'}),
-ul([['📦','Downloaded models'],['🔑','Parent PIN'],['📚',"Mimi's books"],['🖼️','Custom card art'],['📄','Agents and protocols'],['🎮','M-Cartridge slots']]),
+ul([['📦','Downloaded models'],['🔑','Parent PIN'],['📚',"Mimi's books"],['🖼️','Custom card art'],['📄','Agents and protocols'],...(window.NOCARTS?[]:[['🎮','M-Cartridge slots']])]),
 ...(pin?[pin]:[]),yes,btn('Cancel',cancel,''),note)}
 first();document.body.append(box);card.querySelector('button:last-of-type').focus()}
 row.append(btn('♻️ Reset everything',reset,'go wipe'));
@@ -1366,14 +1369,14 @@ const out=async()=>{try{await fetch('/api/family',{method:'POST',headers:{'Conte
 const mk=(t,props={},...k)=>{const e=Object.assign(document.createElement(t),props);e.append(...k);return e};
 const power=mk('button',{id:'power',type:'button'});power.setAttribute('aria-label','Power menu');power.setAttribute('aria-expanded','false');
 power.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.5a8 8 0 1010 0"/></svg>';
-const menu=mk('div',{id:'powermenu',hidden:true},mk('p',{textContent:'👤 '+name}),mk('button',{type:'button',textContent:'🔁 Switch player',onclick:out}),mk('button',{type:'button',textContent:'⏻ Log out',onclick:out}));
+const menu=mk('div',{id:'powermenu',hidden:true},mk('p',{textContent:'👤 '+name}),mk('button',{type:'button',textContent:'🔁 Switch player',onclick:out}),mk('button',{type:'button',textContent:'🚪 Log out',onclick:out}));
 const set=open=>{menu.hidden=!open;power.setAttribute('aria-expanded',open)};
 power.onclick=e=>{e.stopPropagation();set(menu.hidden)};
 addEventListener('click',e=>{if(!menu.contains(e.target))set(false)});addEventListener('keydown',e=>{if(e.key=='Escape')set(false)});
 document.querySelector('main>header').append(power);document.body.append(menu);
 const h1=document.querySelector('main>h1');if(h1&&name){h1.classList.add('hello');if(name.length>12)h1.style.fontSize='1.6rem';h1.textContent='Welcome back, '+name}
 const row=document.querySelector('#sets .lockrow');
-if(row)row.append(mk('button',{type:'button',className:'go',textContent:'⏻ Log out',onclick:out}));
+if(row)row.append(mk('button',{type:'button',className:'go',textContent:'🚪 Log out',onclick:out}));
 })();
 </script>
 <style>
@@ -1467,17 +1470,25 @@ function find(){open('🔎 Find a module');
  body.append(q,fam,sort,info,list);draw();focusFirst()}
 
 const tools=document.getElementById('tools');
-if(tools){tools.append(btn('🔎 Find',find));if(adult)tools.append(btn('🎮 M-Cartridges',slots))}
+if(tools)tools.append(btn('🔎 Find',find));
 const inSettings=document.getElementById('cartbtn');if(inSettings)inSettings.onclick=slots;
+/* Android has no M-Cartridges: Scan takes an optional extra folder instead */
+const plainScan=()=>{window.NOCARTS=true;inSettings?.remove();
+const scan=[...(tools?.querySelectorAll('button')||[])].find(b=>b.textContent.includes('Scan'));if(!scan||!adult)return;
+const box=mk('input',{placeholder:'Also scan this folder (optional), then tap Scan',hidden:true}),rescanNow=scan.onclick;box.setAttribute('aria-label','Folder to scan');box.style.width='100%';tools.after(box);
+scan.onclick=async()=>{if(box.hidden){box.hidden=false;box.focus();return}
+if(box.value.trim()){try{await api('/api/carts',{action:'insert',path:box.value.trim()})}catch(e){return toast(e.message)}}
+box.value='';box.hidden=true;await rescanNow()}};
 
 /* a cartridge has been plugged in */
-if(adult){const skip=()=>{try{return JSON.parse(sessionStorage.getItem('mcskip'))||[]}catch{return []}};
+const watch=()=>{const skip=()=>{try{return JSON.parse(sessionStorage.getItem('mcskip'))||[]}catch{return []}};
  const look=async()=>{if(document.hidden||root||document.getElementById('mcnew'))return;let d;try{d=await api('/api/carts?detect=1')}catch{return}
   const c=d.detected.find(c=>!skip().includes(c.path));if(!c)return;
   const note=mk('div',{id:'mcnew'}),later=()=>{sessionStorage.setItem('mcskip',JSON.stringify([...skip(),c.path]));note.remove()};note.setAttribute('role','alert');
   note.append(mk('p',{textContent:'🎮 M-Cartridge detected: '+c.name+' · '+mods(c.modules)}),btn('Insert',async()=>{try{await api('/api/carts',{action:'insert',path:c.path});note.remove();await rescan();toast('🎮 M-Cartridge inserted!')}catch(e){toast(e.message)}},'hot'),btn('Not now',later));
   document.body.append(note)};
- setTimeout(look,2500);setInterval(look,10000)}
+ setTimeout(look,2500);setInterval(look,10000)};
+fetch('/api/family').then(r=>r.json()).then(f=>{if(f.carts===false)return plainScan();if(adult){if(tools)tools.append(btn('🎮 M-Cartridges',slots));watch()}});
 })();
 </script>
 <style>

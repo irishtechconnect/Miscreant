@@ -88,7 +88,7 @@ def models():
             continue
         gb = p.stat().st_size / 1e9
         out.append({"id": str(p), "intro": intro(p.stem), "name": p.stem, "size": gb, "cover": cover(p.stem),
-                    "description": f"{gb:.2f} GB · M-Cartridge: {carts.label_for(p)}"})
+                    "description": f"{gb:.2f} GB" + (f" · M-Cartridge: {carts.label_for(p)}" if carts.ENABLED else "")})
     have = {base(p.name) for p in found()}
     for c in CATALOG:
         if base(c["name"]) not in have:
@@ -167,7 +167,7 @@ def cover(name):
         if base(p.stem) == base(name):
             return p.name
     for key, card in FAMILY:
-        if key in name.lower():
+        if key in name.lower() and not (key == "llama" and "tinyllama" in name.lower()):
             return next((p.name for p in cards if p.name.startswith(card)), None)
     return raw_cover(name)
 
@@ -410,7 +410,7 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/family":
                 me = kids.player(self.headers)
                 return self.send({"pin": kids.pin_set(), "mode": who, "me": kids.public(me) if me else None,
-                                  "players": kids.listing(), "smallest": min(c["size"] for c in CATALOG)})
+                                  "players": kids.listing(), "carts": carts.ENABLED, "smallest": min(c["size"] for c in CATALOG)})
             if u.path == "/api/cards":
                 return self.send(cards(who))
             if u.path == "/api/stories":
@@ -546,6 +546,8 @@ class H(BaseHTTPRequestHandler):
                     return self.send(handle_book(d, (who, (kids.player(self.headers) or {}).get("books", ""))))
             if self.path == "/api/carts":
                 action, path, extra = d.get("action"), str(d.get("path") or ""), {}
+                if not carts.ENABLED and action != "insert":
+                    raise ValueError("M-Cartridges are not available on Android.")
                 if action == "insert":
                     extra["path"] = carts.insert(path)
                 elif action == "eject":

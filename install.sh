@@ -2,6 +2,9 @@
 # One-time setup: fetches llama.cpp if needed and adds a Miscreant launcher.
 set -e
 APP="$(cd "$(dirname "$0")" && pwd)"
+# A Miscreant that is still running would keep serving the old code, so stop it first
+pkill -f "$APP/local.py" 2>/dev/null || true
+pkill -f 'llama-server .*--port 8081' 2>/dev/null || true
 if ! command -v llama-server >/dev/null && [ -z "$(find "$APP/llama" -name llama-server 2>/dev/null)" ]; then
   echo "Downloading llama.cpp..."
   python3 - "$APP" <<'PY'

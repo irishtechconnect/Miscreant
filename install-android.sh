@@ -2,6 +2,9 @@
 # Run inside Termux from this folder. Then add the Termux:Widget shortcut.
 set -e
 APP="$(cd "$(dirname "$0")" && pwd)"
+# A Miscreant that is still running would keep serving the old code, so stop it first
+pkill -f 'python3? local\.py' 2>/dev/null || true
+pkill -f 'llama-server .*--port 8081' 2>/dev/null || true
 pkg install -y python llama-cpp
 [ -d ~/storage ] || termux-setup-storage
 mkdir -p ~/.shortcuts

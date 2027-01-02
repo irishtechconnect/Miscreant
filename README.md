@@ -5,7 +5,7 @@
 <h3 align="center">A games console for local AI. Your models, your device, your characters.</h3>
 
 <p align="center">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release_RC48-ffc83d?style=for-the-badge">
+  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release_RC50-ffc83d?style=for-the-badge">
   <img alt="Runs on llama.cpp" src="https://img.shields.io/badge/inference-llama.cpp-39ff6a?style=for-the-badge">
   <img alt="Python standard library" src="https://img.shields.io/badge/Python-stdlib_only-38c6ff?style=for-the-badge&logo=python&logoColor=white">
   <img alt="Platforms: Android and Linux" src="https://img.shields.io/badge/platform-Android_%7C_Linux-c86bff?style=for-the-badge">
@@ -31,9 +31,11 @@
 
 <p align="center"><img src="docs/m-cartridges.jpg" alt="M-Cartridge slots" width="320"></p>
 
+**Linux (and Windows, in testing). Android uses plain folders: tap Scan in the Module loader.**
+
 An M-Cartridge is any folder of `.gguf` Game Modules, on the device or on a memory stick. Open **M-Cartridges** from the Module loader or Settings to insert a folder, choose the save slot or eject it. Ejecting deletes nothing. A folder already inside a cartridge is part of it, so it is not added twice.
 
-A newly inserted cartridge is for adults only until you allow it for Kids and Teens. Only approved files present at that moment are allowed. USB stick access on Android is unreliable without root, so copy modules to the phone if a stick does not show up.
+A newly inserted cartridge is for adults only until you allow it for Kids and Teens. Only approved files present at that moment are allowed.
 
 ## ✨ Features
 
@@ -76,6 +78,16 @@ bash ~/miscreant/install-android.sh
 
 Add the Miscreant shortcut with Termux:Widget. Allow *Display over other apps* and set battery use to *Unrestricted*. Models folder: `Documents/A.I. - Models`.
 
+#### Android app (optional)
+
+`Miscreant-0.4.apk`, attached to the [releases](https://github.com/irishtechconnect/Miscreant/releases), opens Miscreant full screen with its own icon. It still needs Termux with Miscreant installed. With the app you can skip Termux:Widget. Run this once in Termux, then install the APK and allow it to run Termux commands:
+
+```bash
+mkdir -p ~/.termux && echo "allow-external-apps=true" >> ~/.termux/termux.properties && termux-reload-settings
+```
+
+Source and build steps are in [`android/`](android/).
+
 ### Windows (in testing)
 
 Install Python 3, then double-click `start-windows.bat`. Models folder: `Documents\Miscreant Models`.
@@ -102,6 +114,7 @@ flowchart LR
 | `welcome.html` | Player selector, sign-up and PIN recovery |
 | `personas.json` | Per-model personalities |
 | `lessons.json`, `stories.json` | Pre-written Education content and stories |
+| `android/` | Android launcher app source |
 | `covers/` | Card art, matched to models by file name |
 
 ## 👨‍👩‍👧 Players and access levels
@@ -130,7 +143,9 @@ flowchart LR
 ## 🗺️ Roadmap
 
 - [ ] Finish Windows testing
-- [ ] Windows package and Android APK
+- [x] Android launcher app (needs Termux)
+- [ ] Standalone Android APK
+- [ ] Windows package
 - [ ] Templates: Character Cards, User Cards, Skills, prebuilt Agents and Protocols
 - [ ] Projects folder for organising chat threads
 - [ ] Advanced Mode: sampler settings, formatting, text-to-speech and optional remote API
