@@ -5,15 +5,15 @@
 <h3 align="center">A games console for local AI. Your models, your device, your characters.</h3>
 
 <p align="center">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release_RC43-ffc83d?style=for-the-badge">
+  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release_RC44-ffc83d?style=for-the-badge">
   <img alt="Runs on llama.cpp" src="https://img.shields.io/badge/inference-llama.cpp-39ff6a?style=for-the-badge">
   <img alt="Python standard library" src="https://img.shields.io/badge/Python-stdlib_only-38c6ff?style=for-the-badge&logo=python&logoColor=white">
   <img alt="Platforms: Android and Linux" src="https://img.shields.io/badge/platform-Android_%7C_Linux-c86bff?style=for-the-badge">
 </p>
 
 <p align="center">
-  <b>Miscreant</b> is a local-first front end for GGUF models. Every model is a character card:
-  pick one, equip it and chat, play or learn. No cloud account, no framework, no build step.
+  <b>Miscreant</b> is the console; GGUF models are its <b>Game Modules</b>. Every module is a character card:
+  pick one, insert it and chat, play or learn. No cloud account, no framework, no build step.
 </p>
 
 <p align="center">
@@ -23,11 +23,15 @@
   <img src="docs/character-cards.jpg" alt="Character card collection" width="24%">
 </p>
 
+## 🕹️ Console and Game Modules
+
+> Miscreant is a console for running Game Modules (GGUF model files). Modules are made and owned by third parties, are not included with Miscreant, and are subject to their own licences. Miscreant is not affiliated with or endorsed by their makers.
+
 ## ✨ Features
 
 | | |
 |---|---|
-| 🎴 **Model loader** | Swipeable card carousel with touch, keyboard and gamepad input, plus in-app downloads from Hugging Face |
+| 🎴 **Module loader** | Swipeable card carousel with touch, keyboard and gamepad input, plus in-app downloads from Hugging Face |
 | ⚡ **Pick my model** | One tap for Chat, Code, Think or Quick selects the best installed model |
 | 💬 **Just Chat** | Chat, Write and Code views, code export, agents, tools and protocols |
 | 🕹️ **Arcade** | Memory Match, Card Clash, Boss Battle, Subnet Sprint, Model Duel, Blind Battle, Mini-Games, Tag-Team Story, Roast Me |

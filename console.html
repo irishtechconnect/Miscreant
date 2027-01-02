@@ -119,27 +119,29 @@ body[data-code=terminal] .code{--bg:#000;--fg:#3dff6e;--c:#1f9e45;--s:#b6ff8a;--
 <h1>Welcome back</h1>
 <button class="go" id="choose" aria-label="Choose AI model"><img src="/covers/model-banner.webp" alt=""></button>
 <div class="tiles" id="tiles"></div>
-<section id="sets" hidden><h2>Settings</h2><label for="dir">Model folder</label><input id="dir"><button class="go" id="save">Save</button><p id="saved" aria-live="polite"></p></section>
-<section id="get" hidden><h2>Get models</h2><input id="q" placeholder="Search Hugging Face, then press Enter" aria-label="Search models"><div id="hits"></div><p id="prog" aria-live="polite"></p></section>
+<section id="sets" hidden><h2>Settings</h2><label for="dir">Game Module folder</label><input id="dir"><button class="go" id="save">Save</button><p id="saved" aria-live="polite"></p></section>
+<section id="get" hidden><h2>Get Game Modules</h2><p><small>Third-party files, each under its own licence. Check it before you download.</small></p><input id="q" placeholder="Search Hugging Face, then press Enter" aria-label="Search Game Modules"><div id="hits"></div><p id="prog" aria-live="polite"></p></section>
 <section id="panel" hidden aria-live="polite"></section>
 <footer id="pagefoot">
 <nav aria-label="Jump to"><button data-go="top">Top</button><button data-go="chat">Chat</button><button data-go="arcade">Arcade</button><button data-go="edu">Education</button><button data-go="cards">Cards</button></nav>
 <div id="footlinks" hidden><a href="https://irishtechconnect.com" target="_blank" rel="noopener">Irish Tech Connect</a><a href="https://github.com/irishtechconnect/Miscreant" target="_blank" rel="noopener">Miscreant on GitHub</a><a href="https://waffler.click" target="_blank" rel="noopener">Waffler.Click</a><small>These links open websites and need the internet.</small></div>
 <p>Chats with downloaded models stay on this device. The internet is needed to download models and for anything online.</p>
-<p>Runs on llama.cpp. Models belong to their makers, each under its own licence: Qwen (Alibaba), Llama (Meta, Built with Llama), SmolLM2 (Hugging Face), Phi (Microsoft), Dolphin (Cognitive Computations).</p>
+<p>Miscreant is a console for running Game Modules (GGUF model files). Modules are made and owned by third parties, are not included with Miscreant, and are subject to their own licences. Miscreant is not affiliated with or endorsed by their makers. Runs on llama.cpp. Examples of makers: Qwen (Alibaba), Llama (Meta, Built with Llama), SmolLM2 (Hugging Face), Phi (Microsoft), Dolphin (Cognitive Computations).</p>
 <p><b>Miscreant v1 RC43</b> by Irish Tech Connect</p>
 </footer>
 </main>
 <div id="menu" hidden role="dialog" aria-label="Choose AI model">
-<div id="bar"><button id="back">Back</button><b>Model loader</b><span id="clock"></span></div>
+<div id="bar"><button id="back">Back</button><b>Module loader</b><span id="clock"></span></div>
 <div id="row"></div>
 <h2 id="name" style="margin:0"></h2><p id="desc" aria-live="polite"></p>
 <div class="stats" id="stats"></div>
-<p><button id="prev" aria-label="Previous model">◀</button> <button id="equip">Equip</button> <button id="next" aria-label="Next model">▶</button></p>
-<div id="foot"><span id="count"></span>. Swipe, arrow keys or gamepad.<p id="intro" style="font-weight:800;font-size:1.15rem" aria-live="polite"></p><p id="dl"></p></div>
+<p><button id="prev" aria-label="Previous module">◀</button> <button id="equip">Insert</button> <button id="next" aria-label="Next module">▶</button></p>
+<div id="foot"><span id="count"></span>. Swipe, arrow keys or gamepad.<p id="intro" style="font-weight:800;font-size:1.15rem" aria-live="polite"></p><p id="dl"></p><p id="maker"></p></div>
 </div>
 <script>
-const LOGO='/badge.jpg';
+const LOGO='/badge.jpg'; function licenceLink(repo){const a=document.createElement('a');a.href='https://huggingface.co/'+repo;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Third-party module from '+repo+' · maker and licence ↗';a.style.cssText='color:inherit;display:block;padding:8px 0;overflow-wrap:anywhere';return a}
+function showMaker(g){const p=document.getElementById('maker');if(!p)return;p.replaceChildren();if(g&&g.repo&&sessionStorage.getItem('mfWho')=='adults')p.append(licenceLink(g.repo))}
+
 function xpNow(){try{return +localStorage.getItem('xp')||0}catch{return 0}}
 const LADDER=[[/phi-3\.5/i,30],[/4b-thinking/i,60],[/dolphin-2\.9\.3/i,100],[/dolphin-2\.9\.4/i,150],[/qwen3-7b/i,200],[/coder-7b/i,260],[/^miscreant$/i,350]];
 const CODES={'333':'ALL','PHI-101':0,'MAGE-202':1,'FLIPPER-293':2,'FLIPPER-294':3,'STRATEGY-700':4,'CODER-777':5,'ROGUE-350':6,'ARCADE-030':'ARCADE'};
@@ -147,8 +149,8 @@ function cheat(k){try{const c=JSON.parse(localStorage.getItem('codes'))||[];retu
 function lockOf(m){const i=LADDER.findIndex(l=>l[0].test(m[0]));return i>=0&&xpNow()<LADDER[i][1]&&!cheat(i)?LADDER[i][1]:0}
 const ADULT=/miscreant|dolphin|uncensored|abliterat/i;
 function adultOk(m){if(!ADULT.test(m[0]))return true;try{if(localStorage.getItem('adult'))return true}catch{}const ok=confirm('This model is uncensored and for adults only. Are you 18 or over?');if(ok)try{localStorage.setItem('adult','1')}catch{}return ok}
-const M=[['Loading',140,'0','0deg','No models found yet. Tap Get models.',null,'openrouter/free']];
-const T=[['Chat','Everyday talk'],['Code','Programming help'],['Think','Harder problems'],['Quick','Smallest and fastest'],['New chat','Start fresh'],['Get models','From Hugging Face']];
+const M=[['Loading',140,'0','0deg','No Game Modules found yet. Tap Get Game Modules.',null,'openrouter/free']];
+const T=[['Chat','Everyday talk'],['Code','Programming help'],['Think','Harder problems'],['Quick','Smallest and fastest'],['New chat','Start fresh'],['Get Game Modules','From Hugging Face']];
 const $=id=>document.getElementById(id);
 function nice(n){const base=x=>{if(/miscreant/i.test(x))return 'Miscreant';if(/waffler/i.test(x))return x;
 const d=x.match(/^dolphin[-_ ]?(\d+(\.\d+)+)/i);if(d)return 'Dolphin '+d[1];
@@ -162,12 +164,12 @@ function pick(i){cur=(i+M.length)%M.length;const m=M[cur];
 [...$('row').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==cur));
 [...$('row').children].forEach((b,j)=>{let d=(j-cur+M.length)%M.length;if(d>M.length/2)d-=M.length;const n=Math.abs(d);
 b.style.transform=d?`translateX(${Math.sign(d)*(30+n*14)}%) translateY(${n*5}px) rotateY(${-d/n*48}deg) rotate(${d*4}deg) scale(.82)`:'none';b.style.zIndex=9-n});
-$('name').textContent=nice(m[0]);$('count').textContent=`Model ${cur+1} of ${M.length}`;
+$('name').textContent=nice(m[0]);$('count').textContent=`Module ${cur+1} of ${M.length}`;
 document.documentElement.style.setProperty('--hue',m[1]);
 $('desc').textContent=m[4];
 $('stats').innerHTML=!m[5]?'':['Speed','Reasoning','Creativity'].map((s,k)=>`<span>${s}</span><meter min="0" max="10" value="${m[5][k]}" aria-label="${s}"></meter>`).join('');
-const need=lockOf(m);$('equip').textContent=need?`🔒 Unlocks at ${need} XP (you have ${xpNow()})`:m[10]?`Download now (${m[10].size} GB)`:'Equip';$('equip').classList.toggle('pulse',!need&&cur!=used);$('intro').textContent=m[9]||''}
-function equip(){if(M[cur][10]||lockOf(M[cur])||!adultOk(M[cur]))return;used=cur;window.preload?.(M[cur]);$('equipped').textContent='Equipped: '+M[used][0];if(window.CMDSready)showHero(M[used])}
+const need=lockOf(m);$('equip').textContent=need?`🔒 Unlocks at ${need} XP (you have ${xpNow()})`:m[10]?`Download now (${m[10].size} GB)`:'Insert';$('equip').classList.toggle('pulse',!need&&cur!=used);showMaker(M[cur][10]);$('intro').textContent=m[9]||''}
+function equip(){if(M[cur][10]||lockOf(M[cur])||!adultOk(M[cur]))return;used=cur;window.preload?.(M[cur]);$('equipped').textContent='Inserted: '+M[used][0];if(window.CMDSready)showHero(M[used])}
 const show=o=>{$('menu').hidden=!o;document.querySelector('main').inert=o;if(o){pick(used);refresh();$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('equip').focus()}else $('choose').focus()};
 $('choose').onclick=()=>show(true);$('back').onclick=()=>show(false);$('prev').onclick=()=>pick(cur-1);$('next').onclick=()=>pick(cur+1);
 let x0;$('row').onpointerdown=e=>x0=e.clientX;$('row').onpointerup=e=>{const d=e.clientX-x0;if(Math.abs(d)>40)pick(cur+(d<0?1:-1))};
@@ -182,7 +184,7 @@ const p=$('panel');
 p.innerHTML='<div id="log" style="white-space:pre-wrap;overflow-wrap:anywhere"></div><textarea id="cmd" rows="1" maxlength="4000" placeholder="Type a message" aria-label="Message"></textarea>';
 function say(who,text){const d=document.createElement('p'),b=document.createElement('b');b.textContent=who+': ';d.append(b,text);$('log').append(d);d.scrollIntoView({block:'nearest'});return d}
 const rank={Chat:m=>(/instruct|chat/i.test(m[0])&&!/coder/i.test(m[0])&&m[7]<3?10:0)+m[7],Code:m=>(/cod/i.test(m[0])?100:0)+m[7],Think:m=>(/think|reason/i.test(m[0])?100:0)+m[7],Quick:m=>-m[7]};
-function open_(t){if(t[0]=='Get models'){$('get').hidden=false;$('q').focus();return}
+function open_(t){if(t[0]=='Get Game Modules'){$('get').hidden=false;$('q').focus();return}
 if(rank[t[0]]){const f=rank[t[0]];cur=M.indexOf(M.filter(m=>m[6]!="waffler"&&!m[10]&&!lockOf(m)).sort((a,b)=>f(b)-f(a))[0]);if(cur<0)cur=used;equip()}if(t[0]=='New chat'){if(busy)return;conv=null;$('log').textContent=''}p.hidden=false;$('cmd').focus()}
 $('cmd').onkeydown=async e=>{const message=e.target.value.trim();if(e.key!='Enter'||!message||busy)return;
 busy=true;e.target.value='';say('You',message);const wait=say(M[used][0],'Getting ready…');waiting(wait,M[used][6]);
@@ -208,7 +210,7 @@ const fail=e=>$('prog').textContent=e.error||'Something went wrong.';
 $('q').onkeydown=e=>{if(e.key!='Enter'||!$('q').value)return;$('prog').textContent='';
 ask('/api/search?q='+encodeURIComponent($('q').value)).then(repos=>{$('hits').textContent=repos.length?'':'No matches.';
 repos.forEach(repo=>row(repo,()=>ask('/api/files?q='+encodeURIComponent(repo)).then(files=>{$('hits').textContent=files.length?'':'No single-file models here.';
-files.forEach(f=>row(`${f.name} (${f.size.toFixed(2)} GB)`,()=>fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({repo,name:f.name})}).then(async r=>{if(!r.ok)fail(await r.json())})))}).catch(fail)))}).catch(fail)};
+if(files.length)$('hits').append(licenceLink(repo)); files.forEach(f=>row(`${f.name} (${f.size.toFixed(2)} GB)`,()=>fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({repo,name:f.name})}).then(async r=>{if(!r.ok)fail(await r.json())})))}).catch(fail)))}).catch(fail)};
 let live=true;const rawFetch=window.fetch;window.fetch=(u,o)=>{const r=rawFetch(u,o);if(o?.method=='POST'&&/\/api\/(download|url)$/.test(u))r.finally(()=>live=true);return r};
 setInterval(async()=>{if(!live)return;const d=await ask('/api/downloads');live=Object.values(d).some(v=>v!='done'&&v!='failed');const t=Object.entries(d).map(([n,v])=>n+': '+v).join(', ');window.progress?.(d)},2000);
 </script><script>
@@ -315,7 +317,7 @@ body.dark #menu button{background:#1c2450;color:#e8ecff}
 <script>
 (()=>{const mk=(t,p)=>Object.assign(document.createElement(t),p);
 const read=()=>{try{return localStorage.getItem('dark')}catch{return null}};
-const mode=mk('button',{}),add=mk('button',{textContent:'＋ Add model'}),art=mk('button',{textContent:'🖼 Change art'});
+const mode=mk('button',{}),add=mk('button',{textContent:'＋ Add module'}),art=mk('button',{textContent:'🖼 Change art'});
 const dark=v=>{document.body.classList.toggle('dark',v);mode.textContent=v?'☀️ Light':'🌙 Dark'};
 dark(read()?read()=='1':matchMedia('(prefers-color-scheme:dark)').matches);
 mode.onclick=()=>{const v=!document.body.classList.contains('dark');dark(v);try{localStorage.setItem('dark',v?'1':'0')}catch{}};
@@ -327,7 +329,7 @@ const done=()=>{note.textContent='Done.';seen='';covers();refresh()},fail=e=>not
 file.onchange=()=>{const f=file.files[0];if(!f)return;note.textContent='Copying…';post(isArt?'/api/art?name='+encodeURIComponent(name):'/api/upload?name='+encodeURIComponent(f.name),f,'application/octet-stream').then(done,fail)};
 go.onclick=async()=>{const v=url.value.trim(),repo=v.match(/huggingface\.co\/([\w.-]+\/[\w.-]+)\/?$/);note.textContent='Working…';
 try{if(isArt){await post('/api/arturl',JSON.stringify({url:v,name}));done()}
-else if(repo){const files=await(await fetch('/api/files?q='+encodeURIComponent(repo[1]))).json();note.textContent='Choose a file:';files.forEach(f=>{const b=mk('button',{textContent:`${f.name} (${f.size.toFixed(2)} GB)`});b.onclick=()=>post('/api/download',JSON.stringify({repo:repo[1],name:f.name})).then(()=>note.textContent='Downloading…',fail);sheet.append(b)})}
+else if(repo){const files=await(await fetch('/api/files?q='+encodeURIComponent(repo[1]))).json();note.textContent='Choose a file:';sheet.append(licenceLink(repo[1]));files.forEach(f=>{const b=mk('button',{textContent:`${f.name} (${f.size.toFixed(2)} GB)`});b.onclick=()=>post('/api/download',JSON.stringify({repo:repo[1],name:f.name})).then(()=>note.textContent='Downloading…',fail);sheet.append(b)})}
 else{await post('/api/url',JSON.stringify({url:v}));note.textContent='Downloading…'}}catch(e){fail(e)}};
 const shut=mk('button',{textContent:'✕ Cancel'});shut.onclick=()=>sheet.hidden=true;sheet.append(note,file,url,go,shut)}
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!sheet.hidden){e.stopImmediatePropagation();sheet.hidden=true}},true);
@@ -489,7 +491,7 @@ function riddle(){const [q,a]=pick(RIDDLES);buttons([['Give up',()=>{say('Answer
 function rather(){const [a,b]=pick(RATHER);typing();say(`Would you rather ${a} or ${b}?`);const go=v=>async()=>{buttons([]);say('You: '+v);if(await ask(`I would rather ${v}. React cheekily in one sentence and say your pick.`)==null)return;buttons([['Next',rather]]);award('Mini',5)};buttons([[a,go(a)],[b,go(b)]])}
 const CARDS=[['Mem','🃏','Memory Match','Pair the characters','#ff3df2','#2a0a55'],['Clash','🤖','Card Clash','You against the bot','#ffd54a','#3b1d6e'],['Boss','🐉','Boss Battle','Answer to attack','#ff7a2f','#4a0d0d'],['Net','🌐','Subnet Sprint','Beat the clock','#2fe6ff','#0a3d62'],['Duel','⚔️','Model Duel','Two sides, one winner','#ff4d4d','#5b0f3a'],['Blind','🎭','Blind Battle','Vote, then unmask','#b14bff','#1d1160'],['Mini','🧩','Mini-Games','Questions and riddles','#00e0c6','#06456b'],['Story','📖','Tag-Team Story','You write, they write','#ffb000','#7a2e00'],['Roast','🔥','Roast Me','Bring your best banter','#ff5fa8','#8a1538'],['XP','🏅','XP & Badges','Your trophy shelf','#7dff5b','#0e5b3a'],['Quest','🗺️','Daily Quest','One challenge, bonus XP','#38c6ff','#12307a']];
 const NAMES=Object.fromEntries(CARDS.map(c=>[c[0],c[2]]));
-function start(k){if(k!='XP'&&chats_()<30&&!cheat('ARCADE')){toast(`🔒 Arcade unlocks after ${30-chats_()} more chat replies`);return}close();box.hidden=false;log.textContent='';buttons([]);typing();title.textContent=NAMES[k];if(!['XP','Quest','Net','Boss','Mem','Clash'].includes(k)&&!me())return say('Download a model first: Miscreant is the smallest.');G[k]()}
+function start(k){if(k!='XP'&&chats_()<30&&!cheat('ARCADE')){toast(`🔒 Arcade unlocks after ${30-chats_()} more chat replies`);return}close();box.hidden=false;log.textContent='';buttons([]);typing();title.textContent=NAMES[k];if(!['XP','Quest','Net','Boss','Mem','Clash'].includes(k)&&!me())return say('Download a Game Module first: Miscreant is the smallest.');G[k]()}
 const arcade=mk('section',{id:'arcade'});arcade.append(mk('h2',{textContent:'🎮 ARCADE'}));
 CARDS.forEach(([k,icon,name,sub,a,b])=>{const c=mk('button',{className:'gc'});c.style.cssText=`--a:${a};--b:${b}`;c.innerHTML=`<i>${icon}</i><b>${name}</b>${sub}`;c.onclick=()=>start(k);arcade.append(c)});
 $('panel').after(arcade);window.board=board;board()})();
@@ -598,7 +600,7 @@ let was=chats_()>=30,known=xpNow();
 function gate(){const n=chats_(),open=n>=30||cheat('ARCADE');$('arcade').classList.toggle('locked',!open);note.textContent=open?'':`🔒 Chat to unlock: ${n}/30 replies`;
 const better=M.find(m=>/qwen3\.5-2b/i.test(m[0]));if(open&&better?.[10]){const b=Object.assign(document.createElement('button'),{textContent:`🚀 Power up the games: download Qwen3.5 2B (${better[10].size} GB)`});b.onclick=()=>{show(true);pick(M.indexOf(better))};note.append(b)}
 if(open&&!was)toast('🎮 ARCADE UNLOCKED!');was=open}
-setInterval(()=>{gate();if(xpNow()!=known){const gained=LADDER.filter(l=>l[1]>known&&l[1]<=xpNow()).length;known=xpNow();window.drawCrew?.();if(gained)toast('🔓 New model unlocked!')}},1000);gate()})();
+setInterval(()=>{gate();if(xpNow()!=known){const gained=LADDER.filter(l=>l[1]>known&&l[1]<=xpNow()).length;known=xpNow();window.drawCrew?.();if(gained)toast('🔓 New Game Module unlocked!')}},1000);gate()})();
 </script>
 <script>
 const MARK='---MISCREANT-BACKUP---',NUMS=['xp','msgs','streak'],SETS=['played','codes','owned','read','freebies'],EXTRA=['modes','membest','netbest','quest'],LOOK=['skin','dark','view','theme','ink','adult'];
@@ -639,11 +641,11 @@ const isLocal=id=>!!id&&id!='waffler'&&id!='openrouter/free'&&!id.startsWith('ge
 const loadedModel=async()=>(await(await fetch('/api/status')).json()).loaded;
 let preloading='';
 async function preload(m){const id=m[6];if(!isLocal(id)||preloading==id)return;preloading=id;
-try{if(await loadedModel()!=id){toast('🧠 Model loading…');const r=await fetch('/api/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:id})});toast(r.ok?'✅ Model loaded. Say hello!':(await r.json()).error)}}catch{}preloading=''}
+try{if(await loadedModel()!=id){toast('🧠 Module loading…');const r=await fetch('/api/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:id})});toast(r.ok?'✅ Module loaded. Say hello!':(await r.json()).error)}}catch{}preloading=''}
 function waiting(line,id){const t0=Date.now();let done=false;document.body.classList.add('busy');line.style.whiteSpace='pre-wrap';
 const stop=()=>{done=true;document.body.classList.remove('busy')};
 const tick=async()=>{if(done)return;let label='✍️ Writing reply',text='';
-if(isLocal(id))try{const s=await(await fetch('/api/status')).json();if(s.loaded!=id)label='🧠 Model loading';else text=s.partial}catch{}
+if(isLocal(id))try{const s=await(await fetch('/api/status')).json();if(s.loaded!=id)label='🧠 Module loading';else text=s.partial}catch{}
 if(!busy||!line.isConnected)return stop();
 line.lastChild.textContent=text||`${label}… ${Math.round((Date.now()-t0)/1000)}s`;
 if(text)line.scrollIntoView({block:'nearest'});setTimeout(tick,text?300:700)};
@@ -813,10 +815,10 @@ const best=k=>M.filter(m=>m[6]&&m[6]!='waffler'&&m[6]!='openrouter/free'&&!m[10]
 const short=n=>nice(n);
 const picks=mk('div',{id:'picks'}),quick=mk('section',{id:'quick'},mk('h3',{textContent:'⚡ Pick my model'}),mk('p',{textContent:"Tap what you're doing and Miscreant switches to the best model you have for it."}),picks);
 info(quick,'Pick','Pick my model');
-function drawPicks(){picks.textContent='';PICKS.forEach(([k,i,a,b])=>{const m=best(k),x=btn(`${i} ${k}`,()=>{if(busy)return;const to=best(k);if(!to)return toast('Download a model first.');
+function drawPicks(){picks.textContent='';PICKS.forEach(([k,i,a,b])=>{const m=best(k),x=btn(`${i} ${k}`,()=>{if(busy)return;const to=best(k);if(!to)return toast('Download a Game Module first.');
 if(mode){mode=back=null;conv=null;$('log').textContent='';paint()}open_([k]);toast(M[used]==to?`✅ Switched to ${short(to[0])}`:'Model not changed');drawPicks()});
-x.style.cssText=`--a:${a};--b:${b}`;x.append(mk('small',{textContent:m?'→ '+short(m[0]):'No model yet'}));picks.append(x)})}
-quick.append(mk('div',{className:'acts'},btn('➕ New chat',()=>open_(['New chat'])),btn('⬇️ Get models',()=>{document.body.classList.remove('chatmode');$('get').hidden=false;$('get').scrollIntoView();$('q').focus()})),
+x.style.cssText=`--a:${a};--b:${b}`;x.append(mk('small',{textContent:m?'→ '+short(m[0]):'No module yet'}));picks.append(x)})}
+quick.append(mk('div',{className:'acts'},btn('➕ New chat',()=>open_(['New chat'])),btn('⬇️ Get Game Modules',()=>{document.body.classList.remove('chatmode');$('get').hidden=false;$('get').scrollIntoView();$('q').focus()})),
 mk('button',{id:'specbtn',type:'button',textContent:'🏎️ Hardware specs board',onclick:specs}));
 $('panel').after(quick);$('tiles').hidden=true;$('tiles').style.display='none';
 new MutationObserver(drawPicks).observe($('row'),{childList:true});drawPicks();
@@ -948,7 +950,7 @@ const btn=(text,onclick,cls='')=>mk('button',{type:'button',textContent:text,onc
 const main=document.querySelector('main');
 if(kid)window.cheat=()=>false;
 if(me!='adults'){
-document.querySelectorAll('#quick .acts button').forEach(b=>{if(b.textContent.includes('Get models'))b.classList.add('getbtn')});
+document.querySelectorAll('#quick .acts button').forEach(b=>{if(b.textContent.includes('Get Game Modules'))b.classList.add('getbtn')});
 if(kid)document.querySelectorAll('.gc').forEach(c=>{if(c.textContent.includes('Roast Me'))c.style.display='none'})}
 fetch('/api/family').then(r=>r.json()).then(s=>{if(s.mode!=me||s.me?.id!=sessionStorage.mfId){sessionStorage.removeItem('mfWho');location.replace('/welcome')}});
 
@@ -1337,7 +1339,7 @@ KEYS.forEach(k=>localStorage.removeItem(k));location.replace('/')
 card.replaceChildren(mk('h2',{textContent:'⚠️ Last warning'}),mk('h3',{textContent:'You will lose'}),
 ul([['⚡','All XP and your level'],['💬','All your chats'],['🔒','Unlocked models lock again'],['🕹️','Arcade locks again'],['🃏','Your character cards'],['🏆','Scores, streak and Daily Quest'],['🎨','Your theme and look']]),
 mk('h3',{textContent:'You will keep'}),
-ul([['📦','Downloaded models'],['🔑','Parent PIN'],['📚',"Mimi's books"],['🖼️','Custom card art'],['📄','Agents and protocols'],['📁','Model folder setting']]),
+ul([['📦','Downloaded models'],['🔑','Parent PIN'],['📚',"Mimi's books"],['🖼️','Custom card art'],['📄','Agents and protocols'],['📁','Game Module folder setting']]),
 ...(pin?[pin]:[]),yes,btn('Cancel',cancel,''),note)}
 first();document.body.append(box);card.querySelector('button:last-of-type').focus()}
 row.append(btn('♻️ Reset everything',reset,'go wipe'));

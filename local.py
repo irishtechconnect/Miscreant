@@ -21,7 +21,7 @@ if SETTINGS.exists():
 
 def intro(name):
     hits = [k for k in INTROS if k in name.lower()]
-    return INTROS[max(hits, key=len)] if hits else "MYSTERY FIGHTER! Equip it and find out."
+    return INTROS[max(hits, key=len)] if hits else "MYSTERY FIGHTER! Insert it and find out."
 
 def base(name):
     return re.sub(r"[-.]i?q\d.*|\.gguf$", "", name.lower())
@@ -644,5 +644,5 @@ class H(BaseHTTPRequestHandler):
             self.send({"error": "Too much text for this model's memory. Tap New chat or shorten it." if full
                        else "The local model did not answer."}, 502)
 
-print("Open http://127.0.0.1:8080   Models folder:", DIR)
+print("Open http://127.0.0.1:8080   Game Modules folder:", DIR)
 ThreadingHTTPServer(("127.0.0.1", 8080), H).serve_forever()

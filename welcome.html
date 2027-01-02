@@ -78,7 +78,7 @@ let at=0;
 /* the selector: the same swipeable cards as the model loader */
 function who(){['mfWho','mfId','mfStore','mfName'].forEach(k=>sessionStorage.removeItem(k));go(async()=>{await post({action:'lock'}).catch(()=>{});const s=await info();s.players.length?selector(s):welcome(s)})()}
 function welcome(s){show('Welcome to Miscreant',el('p',{textContent:'First, set up a grown-up. You can add the rest of the household after.'}),
-button('Set up your player',go(()=>manage(pin=>editor(s,pin,null)))),el('p',{className:'fine',textContent:`Internet needed once to download a model (smallest: ${s.smallest} GB). It stays on your device and works offline.`}))}
+button('Set up your player',go(()=>manage(pin=>editor(s,pin,null)))),el('p',{className:'fine',textContent:`Game Modules are third-party files, not included. Internet is needed once to download one (smallest: ${s.smallest} GB). It then works offline.`}))}
 function selector(s){const people=s.players,cards=[...people];if(people.length<12)cards.push(null);at=Math.min(at,cards.length-1);
 const stage=el('div',{className:'stage'}),play=button('',go(()=>choose(s,cards[at])),'play'),count=el('p',{className:'count'}),bar=el('div',{className:'bar'});
 const move=d=>{at=(at+d+cards.length)%cards.length;place()};
