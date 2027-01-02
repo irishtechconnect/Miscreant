@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Miscreant: a games console for local AI</title>
-<meta name="description" content="Miscreant is a console for local AI. Slot in an M-Cartridge, pick a Game Module and play. Runs on Android and Linux.">
+<meta name="description" content="Miscreant is a console for local AI. Pick a Game Module and play. Your models run on your own device. Runs on Android and Linux.">
 <meta property="og:title" content="Miscreant: a games console for local AI">
 <meta property="og:description" content="I am the console. You bring the cartridges.">
 <meta property="og:image" content="https://miscreant.site/img/share.jpg">
@@ -83,7 +83,7 @@ footer{border-top:1px solid #1f3a2a;padding:30px 0 50px;color:var(--dim);font-si
     <h1>A games console for local AI.</h1>
     <p class="lead">Slot in a cartridge, pick a module and play. Your models run on your own device, with no cloud account.</p>
     <p>
-      <a class="btn main" href="https://github.com/irishtechconnect/Miscreant/releases/download/v1.0.0-rc48/miscreant-v1-rc48.zip">Download RC48</a>
+      <a class="btn main" href="https://github.com/irishtechconnect/Miscreant/releases">Download RC50</a>
       <a class="btn" href="#install">How to install</a>
     </p>
     <p class="small">Pre-release. For Android (Termux) and Linux, with Windows in testing. Models are not included.</p>
@@ -110,7 +110,7 @@ footer{border-top:1px solid #1f3a2a;padding:30px 0 50px;color:var(--dim);font-si
   <h2>I built the console. You bring the cartridges.</h2>
   <dl>
     <div><dt>Console</dt><dd>Miscreant itself: the interface, players, games, lessons and character cards.</dd></div>
-    <div><dt>M-Cartridge</dt><dd>Any folder of .gguf files, on your device or a memory stick. Insert it, eject it, choose where downloads go.</dd></div>
+    <div><dt>M-Cartridge</dt><dd>Linux only (Windows in testing). Any folder of .gguf files, on your computer or a memory stick. Insert it, eject it, choose where downloads go. On Android, tap Scan to load modules from your folders.</dd></div>
     <div><dt>Game Module</dt><dd>One model file. It is made by a third party and comes with its own licence.</dd></div>
   </dl>
 </section>
@@ -122,7 +122,7 @@ footer{border-top:1px solid #1f3a2a;padding:30px 0 50px;color:var(--dim);font-si
     <figure><img src="img/dashboard.jpg" alt="Home screen" loading="lazy"><figcaption>Your home screen</figcaption></figure>
     <figure><img src="img/model-loader.jpg" alt="Module loader" loading="lazy"><figcaption>Swipe through modules</figcaption></figure>
     <figure><img src="img/character-cards.jpg" alt="Character card collection" loading="lazy"><figcaption>Collect character cards</figcaption></figure>
-    <figure><img src="img/m-cartridges.jpg" alt="M-Cartridge slots" loading="lazy"><figcaption>Manage your cartridges</figcaption></figure>
+    <figure><img src="img/m-cartridges.jpg" alt="M-Cartridge slots" loading="lazy"><figcaption>M-Cartridges on Linux</figcaption></figure>
   </div>
 </section>
 
@@ -147,7 +147,7 @@ footer{border-top:1px solid #1f3a2a;padding:30px 0 50px;color:var(--dim);font-si
       <h3>Linux</h3>
       <p>Download the zip, then run this in a terminal.</p>
 <pre>cd ~/Downloads
-python3 -m zipfile -e miscreant-v1-rc48.zip ~
+python3 -m zipfile -e miscreant-v1-rc50.zip ~
 bash ~/miscreant/install.sh</pre>
       <p>Open <b>Miscreant</b> from your applications menu.</p>
       <h3>Windows (in testing)</h3>
@@ -155,7 +155,7 @@ bash ~/miscreant/install.sh</pre>
     </div>
     <div class="box">
       <h3>Android</h3>
-      <p>Uses Termux (a command line app) and Termux:Widget (a home screen button).</p>
+      <p>Termux (a command line app) runs Miscreant. Open it with the Miscreant app or a Termux:Widget button.</p>
       <details>
         <summary>Step-by-step guide</summary>
         <ol>
@@ -167,10 +167,12 @@ pkg install -y python
 termux-setup-storage</pre></li>
           <li>Install Miscreant and wait for <b>Done</b>:
 <pre>cd ~/storage/downloads
-python -m zipfile -e miscreant-v1-rc48.zip ~
+python -m zipfile -e miscreant-v1-rc50.zip ~
 bash ~/miscreant/install-android.sh</pre></li>
           <li>In your phone's settings for Termux, allow <b>Display over other apps</b> and set battery use to <b>Unrestricted</b>.</li>
-          <li>Touch and hold your home screen, tap <b>Widgets</b>, choose <b>Termux:Widget</b> and drag it into place.</li>
+          <li><b>Without the app:</b> touch and hold your home screen, tap <b>Widgets</b>, choose <b>Termux:Widget</b> and drag it into place.</li>
+          <li><b>With the app:</b> run the command below once in Termux, install <b>Miscreant-0.4.apk</b> from the <a href="https://github.com/irishtechconnect/Miscreant/releases">releases page</a> and allow it to run Termux commands.
+<pre>mkdir -p ~/.termux &amp;&amp; echo "allow-external-apps=true" &gt;&gt; ~/.termux/termux.properties &amp;&amp; termux-reload-settings</pre></li>
           <li>Tap <b>Miscreant</b>, set a parent PIN, write down the recovery code and create your player.</li>
         </ol>
         <p>To close it, tap <b>Exit</b> on the Termux notification.</p>
@@ -183,7 +185,7 @@ bash ~/miscreant/install-android.sh</pre></li>
 <section aria-labelledby="safe">
   <h2 id="safe">Straight talk</h2>
   <p>Chats with local modules stay on your device. Model downloads, links you paste and the optional Waffler character go online.</p>
-  <p>Kids Mode is safer, not childproof: a word filter misses things, small models can be wrong and anyone with access to the device's files can remove the lock. Memory stick support has not yet been tested with a real drive.</p>
+  <p>Kids Mode is safer, not childproof: a word filter misses things, small models can be wrong and anyone with access to the device's files can remove the lock. M-Cartridge memory stick support has not yet been tested with a real drive.</p>
 </section>
 </main>
 
