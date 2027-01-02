@@ -149,7 +149,7 @@ const CODES={'333':'ALL','PHI-101':0,'MAGE-202':1,'FLIPPER-293':2,'FLIPPER-294':
 function cheat(k){try{const c=JSON.parse(localStorage.getItem('codes'))||[];return c.includes('ALL')||c.includes(k)}catch{return false}}
 function lockOf(m){const i=LADDER.findIndex(l=>l[0].test(m[0]));return i>=0&&xpNow()<LADDER[i][1]&&!cheat(i)?LADDER[i][1]:0}
 const ADULT=/miscreant|dolphin|uncensored|abliterat/i;
-function adultOk(m){if(!ADULT.test(m[0]))return true;try{if(localStorage.getItem('adult'))return true}catch{}const ok=confirm('This model is uncensored and for adults only. Are you 18 or over?');if(ok)try{localStorage.setItem('adult','1')}catch{}return ok}
+function adultOk(m){return !ADULT.test(m[0])||sessionStorage.mfWho=='adults'} // the parent PIN is the age gate
 const M=[['Loading',140,'0','0deg','No Game Modules found yet. Tap Get Game Modules.',null,'openrouter/free']];
 const T=[['Chat','Everyday talk'],['Code','Programming help'],['Think','Harder problems'],['Quick','Smallest and fastest'],['New chat','Start fresh'],['Get Game Modules','From Hugging Face']];
 const $=id=>document.getElementById(id);
@@ -201,7 +201,7 @@ let held={};
 if(g)[[14,()=>pick(cur-1)],[15,()=>pick(cur+1)],[0,()=>$('menu').hidden?show(true):$('equip').click()],[1,()=>show(false)]].forEach(([k,f])=>{const d=g.buttons[k]?.pressed;if(d&&!held[k]&&(k<2||!$('menu').hidden)&&!document.getElementById('cardview')&&!document.getElementById('mc'))f();held[k]=d});
 requestAnimationFrame(pad)})();
 covers();pick(0);equip();
-var seen='';const refresh=()=>fetch('/api/models').then(r=>r.json()).then(d=>{const sig=JSON.stringify(d.models);if(sig==seen)return;seen=sig;const keep=M[used][0],at=M[cur][0],find=n=>Math.max(0,M.findIndex(m=>m[0]==n));M.splice(0,M.length,...d.models.map((m,i)=>[m.name,(140+i*47)%360,'50% 50% 12px 12px','20deg',m.description,null,m.id,m.size,m.cover,m.intro,m.get]));covers();pick(find(keep));if(M[used][10]||lockOf(M[used])||!M[used][6]){const i=M.findIndex(m=>!m[10]&&!lockOf(m)&&!ADULT.test(m[0])&&m[6]!='waffler');pick(Math.max(i,0))}equip();showHero(M[used]);if(!$('menu').hidden)pick(find(at))});
+var seen='';const refresh=()=>fetch('/api/models').then(r=>r.json()).then(d=>{const sig=JSON.stringify(d.models);if(sig==seen)return;seen=sig;const keep=M[used][0],at=M[cur][0],find=n=>Math.max(0,M.findIndex(m=>m[0]==n));M.splice(0,M.length,...d.models.map((m,i)=>[m.name,(140+i*47)%360,'50% 50% 12px 12px','20deg',m.description,null,m.id,m.size,m.cover,m.intro,m.get]));covers();pick(find(keep));if(keep=='Loading'||M[used][10]||lockOf(M[used])||!M[used][6]){const i=M.findIndex(m=>!m[10]&&!lockOf(m)&&!ADULT.test(m[0])&&m[6]!='waffler');pick(Math.max(i,0))}equip();showHero(M[used]);if(!$('menu').hidden)pick(find(at))});
 refresh();
 function row(label,fn){const b=document.createElement('button');b.className='go';b.textContent=label;b.onclick=fn;$('hits').append(b)}
 const ask=async u=>{const r=await fetch(u),d=await r.json();if(!r.ok)throw d;return d};

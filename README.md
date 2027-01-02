@@ -5,7 +5,7 @@
 <h3 align="center">A games console for local AI. Your models, your device, your characters.</h3>
 
 <p align="center">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release_RC50-ffc83d?style=for-the-badge">
+  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release_RC51-ffc83d?style=for-the-badge">
   <img alt="Runs on llama.cpp" src="https://img.shields.io/badge/inference-llama.cpp-39ff6a?style=for-the-badge">
   <img alt="Python standard library" src="https://img.shields.io/badge/Python-stdlib_only-38c6ff?style=for-the-badge&logo=python&logoColor=white">
   <img alt="Platforms: Android and Linux" src="https://img.shields.io/badge/platform-Android_%7C_Linux-c86bff?style=for-the-badge">
