@@ -5,7 +5,7 @@
 <h3 align="center">A games console for local AI. Your models, your device, your characters.</h3>
 
 <p align="center">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release_RC44-ffc83d?style=for-the-badge">
+  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release_RC48-ffc83d?style=for-the-badge">
   <img alt="Runs on llama.cpp" src="https://img.shields.io/badge/inference-llama.cpp-39ff6a?style=for-the-badge">
   <img alt="Python standard library" src="https://img.shields.io/badge/Python-stdlib_only-38c6ff?style=for-the-badge&logo=python&logoColor=white">
   <img alt="Platforms: Android and Linux" src="https://img.shields.io/badge/platform-Android_%7C_Linux-c86bff?style=for-the-badge">
@@ -26,6 +26,14 @@
 ## 🕹️ Console and Game Modules
 
 > Miscreant is a console for running Game Modules (GGUF model files). Modules are made and owned by third parties, are not included with Miscreant, and are subject to their own licences. Miscreant is not affiliated with or endorsed by their makers.
+
+## 🎮 M-Cartridges
+
+<p align="center"><img src="docs/m-cartridges.jpg" alt="M-Cartridge slots" width="320"></p>
+
+An M-Cartridge is any folder of `.gguf` Game Modules, on the device or on a memory stick. Open **M-Cartridges** from the Module loader or Settings to insert a folder, choose the save slot or eject it. Ejecting deletes nothing. A folder already inside a cartridge is part of it, so it is not added twice.
+
+A newly inserted cartridge is for adults only until you allow it for Kids and Teens. Only approved files present at that moment are allowed. USB stick access on Android is unreliable without root, so copy modules to the phone if a stick does not show up.
 
 ## ✨ Features
 
@@ -88,6 +96,7 @@ flowchart LR
 | File | Responsibility |
 |---|---|
 | `local.py` | Web server, model scanning, downloads, chat and access control |
+| `carts.py` | M-Cartridge folders, save slot, drive detection |
 | `kids.py` | Player profiles, PINs, sessions, approved models and content filter |
 | `console.html` | The console interface |
 | `welcome.html` | Player selector, sign-up and PIN recovery |

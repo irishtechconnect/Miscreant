@@ -119,7 +119,7 @@ body[data-code=terminal] .code{--bg:#000;--fg:#3dff6e;--c:#1f9e45;--s:#b6ff8a;--
 <h1>Welcome back</h1>
 <button class="go" id="choose" aria-label="Choose AI model"><img src="/covers/model-banner.webp" alt=""></button>
 <div class="tiles" id="tiles"></div>
-<section id="sets" hidden><h2>Settings</h2><label for="dir">Game Module folder</label><input id="dir"><button class="go" id="save">Save</button><p id="saved" aria-live="polite"></p></section>
+<section id="sets" hidden><h2>Settings</h2><button class="go" id="cartbtn" type="button">🎮 M-Cartridge slots</button></section>
 <section id="get" hidden><h2>Get Game Modules</h2><p><small>Third-party files, each under its own licence. Check it before you download.</small></p><input id="q" placeholder="Search Hugging Face, then press Enter" aria-label="Search Game Modules"><div id="hits"></div><p id="prog" aria-live="polite"></p></section>
 <section id="panel" hidden aria-live="polite"></section>
 <footer id="pagefoot">
@@ -159,11 +159,11 @@ return x.replace(/\.gguf$/i,'').replace(/[-_.](I?Q\d\w*|b?f16|fp16)$/i,'').split
 const short_=base(n),q=n.match(/I?Q\d\w*$/i);
 return q&&typeof M!='undefined'&&M.some(m=>m[0]!=n&&base(m[0])==short_)?short_+' '+q[0].split('_')[0]:short_}
 let cur=0,used=0;
-function covers(){$('row').innerHTML='';M.forEach((m,i)=>{const b=document.createElement('button');b.className='cover';b.style.cssText=`--h:${m[1]};--r:${m[2]};--t:${m[3]}`;b.innerHTML=m[8]?`<img class="art" src="/covers/${encodeURIComponent(m[8])}" alt="">`:'<i></i>';const n=document.createElement('b');n.textContent=nice(m[0]);b.append(n);b.onclick=()=>i!=cur?pick(i):M[i][10]||$('equip').click();$('row').append(b)})}
+function covers(){$('row').innerHTML='';M.forEach((m,i)=>{const b=document.createElement('button');b.className='cover';b.style.cssText=`--h:${m[1]};--r:${m[2]};--t:${m[3]}`;b.innerHTML=m[8]?`<img class="art" loading="lazy" src="/covers/${encodeURIComponent(m[8])}" alt="">`:'<i></i>';const n=document.createElement('b');n.textContent=nice(m[0]);b.append(n);b.onclick=()=>i!=cur?pick(i):M[i][10]||$('equip').click();$('row').append(b)})}
 function pick(i){cur=(i+M.length)%M.length;const m=M[cur];
 [...$('row').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==cur));
 [...$('row').children].forEach((b,j)=>{let d=(j-cur+M.length)%M.length;if(d>M.length/2)d-=M.length;const n=Math.abs(d);
-b.style.transform=d?`translateX(${Math.sign(d)*(30+n*14)}%) translateY(${n*5}px) rotateY(${-d/n*48}deg) rotate(${d*4}deg) scale(.82)`:'none';b.style.zIndex=9-n});
+b.style.transform=d?`translateX(${Math.sign(d)*(30+n*14)}%) translateY(${n*5}px) rotateY(${-d/n*48}deg) rotate(${d*4}deg) scale(.82)`:'none';b.style.zIndex=9-n;b.style.display=n>3?'none':''});
 $('name').textContent=nice(m[0]);$('count').textContent=`Module ${cur+1} of ${M.length}`;
 document.documentElement.style.setProperty('--hue',m[1]);
 $('desc').textContent=m[4];
@@ -175,9 +175,7 @@ $('choose').onclick=()=>show(true);$('back').onclick=()=>show(false);$('prev').o
 let x0;$('row').onpointerdown=e=>x0=e.clientX;$('row').onpointerup=e=>{const d=e.clientX-x0;if(Math.abs(d)>40)pick(cur+(d<0?1:-1))};
 $('equip').onclick=async()=>{const g=M[cur][10];if(lockOf(M[cur]))return;if(!g){equip();if(used!=cur)return;const c=$('row').children[cur];c.classList.add('live');$('equip').classList.remove('pulse');$('equip').textContent='✅ '+nice(M[cur][0])+' is ready!';setTimeout(()=>{c.classList.remove('live');show(false);celebrate()},1100);return}
 $('dl').textContent='Starting download…';const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(g)});if(!r.ok)$('dl').textContent=(await r.json()).error};
-$('cog').onclick=async()=>{$('sets').hidden=!$('sets').hidden;$('saved').textContent='';$('dir').value=(await(await fetch('/api/settings')).json()).dir};
-$('save').onclick=async()=>{const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:$('dir').value})}),d=await r.json();$('saved').textContent=r.ok?'Saved. Folder scanned.':d.error;if(r.ok)refresh()};
-T.forEach(t=>{const b=document.createElement('button');b.className='tile';b.innerHTML=`<b>${t[0]}</b>${t[1]}`;b.onclick=()=>open_(t);$('tiles').append(b)});
+$('cog').onclick=()=>{$('sets').hidden=!$('sets').hidden}; T.forEach(t=>{const b=document.createElement('button');b.className='tile';b.innerHTML=`<b>${t[0]}</b>${t[1]}`;b.onclick=()=>open_(t);$('tiles').append(b)});
 const KEY='itc_guest_token';let conv=null,busy=false;
 const store=(v)=>{try{if(v===undefined)return sessionStorage.getItem(KEY);v?sessionStorage.setItem(KEY,v):sessionStorage.removeItem(KEY)}catch{}};
 const p=$('panel');
@@ -196,10 +194,10 @@ if(!r.ok)throw new Error(d.error);
 conv=d.conversation_id;if(d.guest_token)store(d.guest_token);const out=replyBlock(wait.firstChild.textContent.replace(/: $/,""),d.reply);wait.replaceWith(out);window.record?.(message,M[used][0],d.reply,conv);out.scrollIntoView({block:"nearest"})}
 catch(err){wait.lastChild.textContent=err instanceof Error&&err.name=='Error'?err.message:'Could not reach Waffler. Try again.';e.target.value=message}
 busy=false};
-addEventListener('keydown',e=>{if($('menu').hidden)return;if(e.key=='Escape')show(false);if(e.key=='ArrowRight')pick(cur+1);if(e.key=='ArrowLeft')pick(cur-1);});
+addEventListener('keydown',e=>{if($('menu').hidden||document.getElementById('mc'))return;if(e.key=='Escape')show(false);if(e.key=='ArrowRight')pick(cur+1);if(e.key=='ArrowLeft')pick(cur-1);});
 let held={};
 (function pad(){let g;try{g=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean)}catch{return}
-if(g)[[14,()=>pick(cur-1)],[15,()=>pick(cur+1)],[0,()=>$('menu').hidden?show(true):$('equip').click()],[1,()=>show(false)]].forEach(([k,f])=>{const d=g.buttons[k]?.pressed;if(d&&!held[k]&&(k<2||!$('menu').hidden)&&!document.getElementById('cardview'))f();held[k]=d});
+if(g)[[14,()=>pick(cur-1)],[15,()=>pick(cur+1)],[0,()=>$('menu').hidden?show(true):$('equip').click()],[1,()=>show(false)]].forEach(([k,f])=>{const d=g.buttons[k]?.pressed;if(d&&!held[k]&&(k<2||!$('menu').hidden)&&!document.getElementById('cardview')&&!document.getElementById('mc'))f();held[k]=d});
 requestAnimationFrame(pad)})();
 covers();pick(0);equip();
 var seen='';const refresh=()=>fetch('/api/models').then(r=>r.json()).then(d=>{const sig=JSON.stringify(d.models);if(sig==seen)return;seen=sig;const keep=M[used][0],at=M[cur][0],find=n=>Math.max(0,M.findIndex(m=>m[0]==n));M.splice(0,M.length,...d.models.map((m,i)=>[m.name,(140+i*47)%360,'50% 50% 12px 12px','20deg',m.description,null,m.id,m.size,m.cover,m.intro,m.get]));covers();pick(find(keep));if(M[used][10]||lockOf(M[used])||!M[used][6]){const i=M.findIndex(m=>!m[10]&&!lockOf(m)&&!ADULT.test(m[0])&&m[6]!='waffler');pick(Math.max(i,0))}equip();showHero(M[used]);if(!$('menu').hidden)pick(find(at))});
@@ -318,8 +316,11 @@ body.dark #menu button{background:#1c2450;color:#e8ecff}
 (()=>{const mk=(t,p)=>Object.assign(document.createElement(t),p);
 const read=()=>{try{return localStorage.getItem('dark')}catch{return null}};
 const mode=mk('button',{}),add=mk('button',{textContent:'＋ Add module'}),art=mk('button',{textContent:'🖼 Change art'});
-const dark=v=>{document.body.classList.toggle('dark',v);mode.textContent=v?'☀️ Light':'🌙 Dark'};
-dark(read()?read()=='1':matchMedia('(prefers-color-scheme:dark)').matches);
+const dark=v=>{document.body.classList.toggle('dark',v);document.body.classList.toggle('light',!v);mode.textContent=v?'☀️ Light':'🌙 Dark'};
+/* colour themes start dark; only neon follows the device until you choose */
+const auto=()=>read()?read()=='1':(document.documentElement.dataset.skin||'neon')!='neon'||matchMedia('(prefers-color-scheme:dark)').matches;
+new MutationObserver(()=>dark(auto())).observe(document.documentElement,{attributeFilter:['data-skin']});
+dark(auto());
 mode.onclick=()=>{const v=!document.body.classList.contains('dark');dark(v);try{localStorage.setItem('dark',v?'1':'0')}catch{}};
 const tools=mk('div',{id:'tools'}),sheet=mk('div',{className:'sheet',hidden:true});tools.append(add,art,mode);$('foot').before(tools,sheet);
 const post=async(u,body,type='application/json')=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':type},body});const d=await r.json();if(!r.ok)throw d;return d};
@@ -626,10 +627,8 @@ const code=mk('input',{placeholder:'Cheat code, then Enter',autocomplete:'off'})
 const go=mk('button',{className:'go',textContent:'🔑 Unlock',onclick:()=>unlock(code.value)});
 sets.append(mk('h2',{textContent:'Backup'}),out,mk('p',{textContent:'Restore from a .txt backup:'}),file,mk('h2',{textContent:'Unlock'}),code,go);
 sets.style.maxHeight='80dvh';sets.style.overflowY='auto';
-const scan=mk('button',{textContent:'🔄 Scan'}),folder=mk('input',{placeholder:'Also scan this folder (optional), then Scan',hidden:true});folder.style.width='100%';
-scan.onclick=async()=>{if(folder.hidden){folder.hidden=false}else if(folder.value.trim()){const r=await fetch('/api/folder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:folder.value})});if(!r.ok)return toast((await r.json()).error);folder.value=''}
-seen='';await refresh();toast(`Scan complete: ${M.filter(m=>!m[10]&&m[7]).length} local models`)};
-$('tools').append(scan,folder)})();
+const scan=mk('button',{textContent:'🔄 Scan'});scan.onclick=async()=>{seen='';await refresh();toast(`Scan complete: ${M.filter(m=>!m[10]&&m[7]).length} local models`)};
+$('tools').append(scan)})();
 </script>
 <style>
 body.busy *,body.busy *::before,body.busy *::after{animation-play-state:paused!important}
@@ -1141,7 +1140,7 @@ body.edu #extras,body.chatmode #extras{display:none!important}
 </style>
 <script>(()=>{const el=id=>document.getElementById(id);
 const mk=(t,p)=>Object.assign(document.createElement(t),p);
-const btn=el('cardsbtn');btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l7-2 3.500 13-7 2z"/><path d="M14 4.500l7 2-3.500 13-7-2z"/><path d="M8.500 3h7v15h-7z"/></svg>';btn.setAttribute('aria-label','Character Cards');el('cog').before(btn);
+const btn=el('cardsbtn');btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l7-2 3.500 13-7 2z"/><path d="M14 4.500l7 2-3.500 13-7-2z"/><path d="M8.500 3h7v15h-7z"/></svg>';btn.setAttribute('aria-label','Character Cards');btn.title='Character Cards';el('hero').append(btn);
 const arcade=el('arcade'),tiles=[...arcade.querySelectorAll('.gc')],find=n=>tiles.find(c=>c.querySelector('b')?.textContent==n);
 const xp=find('XP & Badges'),quest=find('Daily Quest');
 const tile=(id,icon,name,sub,a,b,onclick)=>{const t=mk('button',{type:'button',id,className:'gc',onclick,innerHTML:(icon?`<i>${icon}</i>`:'')+`<b>${name}</b>${sub}`});t.style.cssText=`--a:${a};--b:${b}`;return t};
@@ -1339,7 +1338,7 @@ KEYS.forEach(k=>localStorage.removeItem(k));location.replace('/')
 card.replaceChildren(mk('h2',{textContent:'⚠️ Last warning'}),mk('h3',{textContent:'You will lose'}),
 ul([['⚡','All XP and your level'],['💬','All your chats'],['🔒','Unlocked models lock again'],['🕹️','Arcade locks again'],['🃏','Your character cards'],['🏆','Scores, streak and Daily Quest'],['🎨','Your theme and look']]),
 mk('h3',{textContent:'You will keep'}),
-ul([['📦','Downloaded models'],['🔑','Parent PIN'],['📚',"Mimi's books"],['🖼️','Custom card art'],['📄','Agents and protocols'],['📁','Game Module folder setting']]),
+ul([['📦','Downloaded models'],['🔑','Parent PIN'],['📚',"Mimi's books"],['🖼️','Custom card art'],['📄','Agents and protocols'],['🎮','M-Cartridge slots']]),
 ...(pin?[pin]:[]),yes,btn('Cancel',cancel,''),note)}
 first();document.body.append(box);card.querySelector('button:last-of-type').focus()}
 row.append(btn('♻️ Reset everything',reset,'go wipe'));
@@ -1377,4 +1376,126 @@ const row=document.querySelector('#sets .lockrow');
 if(row)row.append(mk('button',{type:'button',className:'go',textContent:'⏻ Log out',onclick:out}));
 })();
 </script>
+<style>
+/* M-Cartridges */
+#mc{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:radial-gradient(circle at 50% 0,#12391f,#040a06 65%);color:#fff;padding:14px}
+#mc .in{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#mc header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#mc h2{margin:0;font-size:1.35rem;font-style:italic}
+#mc button,#mcnew button{border:2px solid #39ff6a;border-radius:99px;background:#0b1f12;color:#fff;font:inherit;font-weight:800;padding:10px 16px;cursor:pointer}
+#mc button:focus-visible,#mc input:focus-visible,#mc select:focus-visible{outline:4px solid #ffd24d;outline-offset:2px}
+#mc button.hot,#mcnew button.hot{background:linear-gradient(90deg,#39ff6a,#c8ff4d);color:#04210d}
+#mc .cart{position:relative;border:3px solid #39ff6a;border-radius:26px 26px 12px 12px;background:linear-gradient(160deg,#1c2b22,#0b120e);padding:20px 14px 14px;box-shadow:0 0 18px #39ff6a44,inset 0 -10px 0 #0006}
+#mc .cart::before{content:"";position:absolute;top:7px;left:24%;right:24%;height:6px;border-radius:9px;background:repeating-linear-gradient(90deg,#39ff6a 0 8px,transparent 8px 14px)}
+#mc .cart.save{border-color:#ffd24d;box-shadow:0 0 20px #ffd24d55,inset 0 -10px 0 #0006}
+#mc .cart.gone{opacity:.55;border-style:dashed}
+#mc .label{background:#f4f7f5;color:#08150c;border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
+#mc .label b{display:block;font-size:1.15rem}
+#mc .label small{display:block;opacity:.75}
+#mc .cbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#mc .cbtns button{width:auto;margin:0;flex:0 0 auto}
+#mc .list button{display:block;width:100%;text-align:left;border-radius:14px;overflow-wrap:anywhere}
+#mc .list{display:flex;flex-direction:column;gap:8px}
+#mc input,#mc select{width:100%;box-sizing:border-box;border-radius:14px;border:2px solid #39ff6a;background:#06120a;color:#fff;font:inherit;padding:12px}
+#mcnew{position:fixed;left:10px;right:10px;bottom:12px;z-index:10000;max-width:520px;margin:0 auto;border:3px solid #ffd24d;border-radius:20px;background:#0b1f12;color:#fff;padding:14px;text-align:center;box-shadow:0 0 30px #ffd24d88}
+#mcnew p{margin:0 0 10px;font-weight:800;overflow-wrap:anywhere}
+#mcnew button{margin:0 4px}
+#toast{z-index:10001!important}
+</style>
+<script>
+(()=>{const mk=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const btn=(text,onclick,cls='')=>mk('button',{type:'button',textContent:text,onclick,className:cls});
+const adult=sessionStorage.mfWho=='adults';
+const mods=n=>n+(n==1?' module':' modules');
+const api=async(u,body)=>{const r=await fetch(u,body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'That did not work.');return d};
+const rescan=async()=>{seen='';await refresh()};
+let root,body,back;
+function close(){root?.remove();root=null}
+function open(title){if(!root){root=mk('div',{id:'mc'});root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');document.body.append(root);pad(root)}
+ const head=mk('h2',{textContent:title});body=mk('div',{className:'in'});body.append(mk('header',{},head,btn('✕ Close',close)));root.replaceChildren(body);root.setAttribute('aria-label',title);root.scrollTop=0;back=close}
+const focusFirst=()=>(body.querySelector('[data-first]')||body.querySelector('button')).focus();
+/* keyboard and gamepad: up and down move, A presses, B goes back */
+function step(d){const all=[...root.querySelectorAll('button,input,select')];const i=all.indexOf(document.activeElement);const t=all[(i+d+all.length)%all.length];t.focus();t.scrollIntoView({block:'nearest'})}
+addEventListener('keydown',e=>{if(!root)return;if(e.key=='Escape'){e.stopPropagation();back()}else if(e.key=='ArrowDown'||e.key=='ArrowUp'){if(document.activeElement?.tagName=='SELECT')return;e.preventDefault();step(e.key=='ArrowDown'?1:-1)}},true);
+function pad(mine){let held;(function loop(){if(root!=mine)return;let g;try{g=[...navigator.getGamepads()].find(Boolean)}catch{return}
+ const now={};[12,13,0,1].forEach(k=>now[k]=!!g?.buttons[k]?.pressed);
+ if(held){if(now[12]&&!held[12])step(-1);if(now[13]&&!held[13])step(1);if(now[0]&&!held[0])document.activeElement?.click();if(now[1]&&!held[1])back()}
+ held=now;requestAnimationFrame(loop)})()}
+
+async function slots(){let d;try{d=await api('/api/carts')}catch(e){return toast(e.message)}
+ open('🎮 M-Cartridge slots');
+ body.append(mk('p',{textContent:'A cartridge is any folder of .gguf Game Modules. Nothing on it is ever deleted by ejecting.'}));
+ const insert=btn('＋ Insert M-Cartridge',()=>browse(''),'hot');insert.dataset.first=1;body.append(insert);
+ const act=(payload,done)=>async()=>{try{const r=await api('/api/carts',payload);await rescan();toast(done(r));await slots()}catch(e){toast(e.message)}};
+ for(const c of d.carts){const box=mk('section',{className:'cart'+(c.save?' save':'')+(c.present?'':' gone')});
+  const tags=[c.present?mods(c.modules):'Not plugged in',c.save?'★ Save slot':'',c.builtin?'Built in':(c.kids?'Kids and Teens allowed':'Adults only')].filter(Boolean).join(' · ');
+  box.append(mk('div',{className:'label'},mk('b',{textContent:c.name}),mk('small',{textContent:tags}),mk('small',{textContent:c.path})));
+  const row=mk('div',{className:'cbtns'});
+  if(!c.save&&c.present)row.append(btn('★ Save here',act({action:'save',path:c.path},()=>'Downloads now go to '+c.name)));
+  if(!c.builtin){row.append(btn(c.kids?'Make adults only':'Allow Kids and Teens',()=>{if(!c.kids&&!confirm('Allow Kids and Teens to play approved modules from "'+c.name+'"? Only the files on it now are allowed. Check you trust them.'))return;act({action:'kids',path:c.path,on:!c.kids},r=>c.kids?'Adults only again':mods(r.allowed)+' allowed for Kids and Teens')()}));
+   if(!c.save)row.append(btn('⏏ Eject',act({action:'eject',path:c.path},()=>c.name+' ejected')))}
+  if(row.children.length)box.append(row);body.append(box)}
+ focusFirst()}
+
+async function browse(path){let d;try{d=await api('/api/browse?path='+encodeURIComponent(path))}catch(e){return toast(e.message)}
+ open(d.path?'📂 Choose a folder':'＋ Insert M-Cartridge');back=()=>d.path?browse(d.parent):slots();
+ body.append(btn('◀ Back',()=>back()));
+ if(d.path){body.append(mk('p',{textContent:d.path,style:'overflow-wrap:anywhere;margin:0'}));
+  const go=btn('🎮 Insert this folder · '+mods(d.modules)+(d.modules>=500?' or more':''),async()=>{try{await api('/api/carts',{action:'insert',path:d.path});await rescan();toast('🎮 M-Cartridge inserted!');slots()}catch(e){toast(e.message)}},'hot');go.dataset.first=1;body.append(go)}
+ const list=mk('div',{className:'list'});d.folders.forEach(f=>list.append(btn((f.kind=='drive'?'💾 ':'📁 ')+f.name,()=>browse(f.path))));body.append(list);
+ if(!d.path){const typed=mk('input',{placeholder:'Or type a folder path, then press Enter'});typed.setAttribute('aria-label','Folder path');typed.onkeydown=e=>{if(e.key=='Enter'&&typed.value.trim())browse(typed.value.trim())};body.append(typed)}
+ focusFirst()}
+
+/* find a module among hundreds */
+const FAMILIES=['Qwen','Llama','SmolLM','Phi','Dolphin','Mistral','Gemma'];
+const family=n=>/dolphin/i.test(n)?'Dolphin':FAMILIES.find(f=>new RegExp(f,'i').test(n))||'Other';
+const recent=()=>{try{return JSON.parse(localStorage.getItem('recent'))||[]}catch{return []}};
+const wasEquip=equip;equip=function(){const before=used;wasEquip.apply(this,arguments);if(used!=before)try{localStorage.setItem('recent',JSON.stringify([M[used][0],...recent().filter(n=>n!=M[used][0])].slice(0,50)))}catch{}};
+function find(){open('🔎 Find a module');
+ const q=mk('input',{placeholder:'Search by name',type:'search'}),fam=mk('select'),sort=mk('select'),info=mk('p',{style:'margin:0'}),list=mk('div',{className:'list'});
+ q.setAttribute('aria-label','Search modules');fam.setAttribute('aria-label','Family');sort.setAttribute('aria-label','Sort');q.dataset.first=1;
+ ['All families',...new Set(M.map(m=>family(m[0])))].forEach(f=>fam.append(mk('option',{textContent:f})));
+ ['Console order','Name A to Z','Smallest first','Biggest first','Recently played'].forEach(s=>sort.append(mk('option',{textContent:s})));
+ let shown=60;
+ function draw(){const want=q.value.trim().toLowerCase(),r=recent(),size=m=>m[10]?m[10].size:m[7];
+  let hits=M.map((m,i)=>[m,i]).filter(([m])=>(fam.selectedIndex==0||family(m[0])==fam.value)&&(m[0]+' '+nice(m[0])).toLowerCase().includes(want));
+  const by={1:(a,b)=>nice(a[0][0]).localeCompare(nice(b[0][0])),2:(a,b)=>size(a[0])-size(b[0]),3:(a,b)=>size(b[0])-size(a[0])}[sort.selectedIndex];
+  if(by)hits.sort(by);if(sort.selectedIndex==4)hits=hits.filter(([m])=>r.includes(m[0])).sort((a,b)=>r.indexOf(a[0][0])-r.indexOf(b[0][0]));
+  info.textContent=mods(hits.length);list.replaceChildren(...hits.slice(0,shown).map(([m,i])=>{const b=btn(nice(m[0]),()=>{close();pick(i)});b.append(mk('small',{style:'display:block;font-weight:400;opacity:.8',textContent:m[10]?'Download · '+m[10].size+' GB':m[4]||''}));return b}));
+  if(hits.length>shown)list.append(btn('Show more',()=>{shown+=60;draw()}))}
+ q.oninput=fam.onchange=sort.onchange=()=>{shown=60;draw()};
+ body.append(q,fam,sort,info,list);draw();focusFirst()}
+
+const tools=document.getElementById('tools');
+if(tools){tools.append(btn('🔎 Find',find));if(adult)tools.append(btn('🎮 M-Cartridges',slots))}
+const inSettings=document.getElementById('cartbtn');if(inSettings)inSettings.onclick=slots;
+
+/* a cartridge has been plugged in */
+if(adult){const skip=()=>{try{return JSON.parse(sessionStorage.getItem('mcskip'))||[]}catch{return []}};
+ const look=async()=>{if(document.hidden||root||document.getElementById('mcnew'))return;let d;try{d=await api('/api/carts?detect=1')}catch{return}
+  const c=d.detected.find(c=>!skip().includes(c.path));if(!c)return;
+  const note=mk('div',{id:'mcnew'}),later=()=>{sessionStorage.setItem('mcskip',JSON.stringify([...skip(),c.path]));note.remove()};note.setAttribute('role','alert');
+  note.append(mk('p',{textContent:'🎮 M-Cartridge detected: '+c.name+' · '+mods(c.modules)}),btn('Insert',async()=>{try{await api('/api/carts',{action:'insert',path:c.path});note.remove();await rescan();toast('🎮 M-Cartridge inserted!')}catch(e){toast(e.message)}},'hot'),btn('Not now',later));
+  document.body.append(note)};
+ setTimeout(look,2500);setInterval(look,10000)}
+})();
+</script>
+<style>
+/* RC46: cards button lives in the player panel; smaller, even header icons */
+#cardsbtn#cardsbtn{position:absolute;top:7px;right:7px;width:34px;height:34px;flex:none}
+#cardsbtn#cardsbtn svg{width:20px;height:20px}
+#hero#hero>div.orb+div>*:not(#choose){padding-right:14px}
+@media(min-width:700px){#hero#hero{padding-right:62px}#cardsbtn#cardsbtn{top:16px;right:14px}}
+main>header{gap:10px}
+main>header #skinbtn,main>header #cog,main>header #power#power{flex:0 0 32px;width:32px;height:32px;min-width:0;padding:0;display:flex;align-items:center;justify-content:center}
+main>header #cog{font-size:1.25rem!important;line-height:1}
+.kids main>header #cog,.teens main>header #cog{display:none}
+main>header #power svg{width:18px;height:18px}
+</style>
+<style>
+/* RC47: Light mode in the Module loader works with every colour theme */
+:root[data-skin] body.light #menu#menu{background:linear-gradient(#fff,#dfe7ee)!important;color:#1d2a3a!important;color-scheme:light}
+:root[data-skin] body.light #menu#menu button:not(.cover):not(#equip){background:#fff!important;color:#14203a!important;border-color:#3f6f8f!important}
+:root[data-skin] body.light #menu#menu #equip{background:#14324a!important;color:#fff!important;border-color:#14324a!important}
+</style>
 </body></html>

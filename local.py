@@ -5,6 +5,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, quote, unquote
 from urllib.request import urlopen, Request
+import carts
 import kids
 
 KEY = secrets.token_urlsafe(24)  # stops anyone chatting to llama-server directly, around Kids Mode
@@ -15,9 +16,7 @@ DIR.mkdir(parents=True, exist_ok=True)
 HF, LLM = "https://huggingface.co", "http://127.0.0.1:8081"
 CATALOG = [{'repo': 'unsloth/Qwen3.5-0.8B-GGUF', 'name': 'Qwen3.5-0.8B-Q4_K_M.gguf', 'size': 0.53}, {'repo': 'unsloth/Qwen3.5-2B-GGUF', 'name': 'Qwen3.5-2B-Q4_K_M.gguf', 'size': 1.28}, {'repo': 'unsloth/Qwen3.5-4B-GGUF', 'name': 'Qwen3.5-4B-Q4_K_M.gguf', 'size': 2.74}, {'repo': 'bartowski/Llama-3.2-3B-Instruct-GGUF', 'name': 'Llama-3.2-3B-Instruct-Q4_K_M.gguf', 'size': 2.02}, {'repo': 'bartowski/SmolLM2-1.7B-Instruct-GGUF', 'name': 'SmolLM2-1.7B-Instruct-Q4_K_M.gguf', 'size': 1.06}]
 INTROS = {'qwen3.5-0.8b': 'SPEEDSTER UNLOCKED! Tiny, rapid and ready. Best for quick questions before your kettle boils.', 'qwen3.5-2b': 'NEW CHALLENGER! The balanced all-rounder: chat, ideas and summaries without draining your mana.', 'qwen3.5-4b': 'BOSS MODE! Bigger brain, richer answers, slower turns. Bring it the tricky stuff.', 'qwen3-4b': 'PARTY LEADER! A dependable all-round brain for plans, writing and everyday quests.', '4b-thinking': 'MAGE CLASS! Thinks before casting. Slow, but built for maths, logic and riddles.', 'qwen3vl': 'SCOUT CLASS! A vision model, though this console only sends it text for now.', 'llama-3.2': 'CO-OP PARTNER! Friendly, steady chat and solid summaries. Great first pick.', 'phi-3.5': 'TACTICIAN! Small but sharp at step-by-step reasoning.', 'smollm': 'ROOKIE WITH HEART! Light and nippy for short, simple jobs.', 'tinyllama': 'POCKET PET! The smallest fighter. Keep the quests simple.', 'dolphin': 'WILDCARD! Cheeky, chatty and quick-witted. Banter comes free with every answer.', 'coder': 'HACKER CLASS! Squashes bugs and writes code.', 'waffler': 'YOUR HOST! Waffler joins online from waffler.click.'}
-SETTINGS = HERE / "settings.json"
-if SETTINGS.exists():
-    DIR = Path(json.loads(SETTINGS.read_text())["dir"])
+carts.init(DIR)
 
 def intro(name):
     hits = [k for k in INTROS if k in name.lower()]
@@ -26,18 +25,7 @@ def intro(name):
 def base(name):
     return re.sub(r"[-.]i?q\d.*|\.gguf$", "", name.lower())
 
-FOLDERS = HERE / "folders.json"
-
-def extra_folders():
-    return [Path(p) for p in json.loads(FOLDERS.read_text())] if FOLDERS.exists() else []
-
-def found():
-    seen = {}
-    for d in (DIR, Path("~/storage/downloads").expanduser(), Path("~/Downloads").expanduser(), *extra_folders()):
-        if d.is_dir():
-            for p in sorted(d.rglob("*.gguf")):
-                seen.setdefault(p.resolve(), p)
-    return list(seen.values())
+found = carts.found
 
 # Protocols and agents are plain .md files kept outside the app folder, so updates don't touch them.
 DOCS = next((d for d in (Path("~/storage/shared/Documents").expanduser(), Path("~/Documents").expanduser()) if d.is_dir()), HERE)
@@ -100,7 +88,7 @@ def models():
             continue
         gb = p.stat().st_size / 1e9
         out.append({"id": str(p), "intro": intro(p.stem), "name": p.stem, "size": gb, "cover": cover(p.stem),
-                    "description": f"{gb:.2f} GB, on this device"})
+                    "description": f"{gb:.2f} GB · M-Cartridge: {carts.label_for(p)}"})
     have = {base(p.name) for p in found()}
     for c in CATALOG:
         if base(c["name"]) not in have:
@@ -144,7 +132,7 @@ def stop():
 atexit.register(stop)
 
 def download(url, name):
-    dest = DIR / Path(name).name
+    dest = carts.save_dir() / Path(name).name
     part = dest.with_suffix(".part")
     try:
         with urlopen(url, timeout=60) as r, open(part, "wb") as f:
@@ -156,6 +144,7 @@ def download(url, name):
         if total and done != total:
             raise OSError("incomplete")
         part.replace(dest)
+        carts.added(dest)
         downloads[dest.name] = "done"
     except OSError:
         part.unlink(missing_ok=True)
@@ -284,7 +273,7 @@ def prompt(d, msgs, kid):
 
 def story_model(current):
     """Mimi and friends use Qwen3.5 2B if it is here, else another approved standard model."""
-    ok = [m["id"] for m in models() if "get" not in m and kids.approved(m["id"])]
+    ok = [m["id"] for m in models() if "get" not in m and kids.approved(m["id"]) and carts.trusted(m["id"])]
     big = [m for m in ok if re.search(r"qwen3\.5-2b", Path(m).name, re.I)]
     if big or (current not in ok and ok):
         return (big or ok)[0]
@@ -430,7 +419,7 @@ class H(BaseHTTPRequestHandler):
                 return self.send(LESSONS)
             if who != "adults" and u.path.startswith("/api/"):
                 if u.path == "/api/models":
-                    safe = [m for m in models() if kids.approved(m["id"], who)]
+                    safe = [m for m in models() if kids.approved(m["id"], who) and carts.trusted(m["id"])]
                     return self.send({"models": safe or [{"id": "none", "name": "Ask a grown-up to add a model", "size": 0,
                                      "cover": None, "intro": "", "description": "No approved model on this device yet."}]})
                 if u.path == "/api/status":
@@ -450,8 +439,13 @@ class H(BaseHTTPRequestHandler):
                 self.send(p.read_bytes(), kind=kind)
             elif u.path == "/api/models":
                 self.send({"models": models()})
-            elif u.path == "/api/settings":
-                self.send({"dir": str(DIR)})
+            elif u.path == "/api/carts":
+                self.send({"detected": carts.detected(), **({} if "detect=1" in u.query else {"carts": carts.listing()})})
+            elif u.path == "/api/browse":
+                try:
+                    self.send(carts.browse(parse_qs(u.query).get("path", [""])[0]))
+                except ValueError as e:
+                    self.send({"error": str(e)}, 400)
             elif u.path == "/api/status":
                 self.send({"loaded": loaded if proc and proc.poll() is None else None,
                            "partial": "" if guard and kids.check(partial) else partial})
@@ -472,7 +466,7 @@ class H(BaseHTTPRequestHandler):
             self.send({"error": "Could not reach Hugging Face."}, 502)
 
     def do_POST(self):
-        global DIR, guard
+        global guard
         kind = self.headers.get("Content-Type")
         who = kids.mode(self.headers)
         kid = who == "kids"
@@ -484,7 +478,8 @@ class H(BaseHTTPRequestHandler):
                 if u.path == "/api/art" and left <= 10_000_000:
                     keep_art(name, self.rfile.read(left))
                 elif u.path == "/api/upload" and name.lower().endswith(".gguf"):
-                    part = DIR / (name + ".part")
+                    slot = carts.save_dir()
+                    part = slot / (name + ".part")
                     with open(part, "wb") as f:
                         while left and (chunk := self.rfile.read(min(left, 1 << 20))):
                             f.write(chunk)
@@ -492,7 +487,8 @@ class H(BaseHTTPRequestHandler):
                     if left:
                         part.unlink()
                         raise ValueError("The upload was interrupted.")
-                    part.replace(DIR / name)
+                    part.replace(slot / name)
+                    carts.added(slot / name)
                 else:
                     raise ValueError("That file type or size is not supported.")
                 return self.send({"ok": True})
@@ -541,20 +537,26 @@ class H(BaseHTTPRequestHandler):
                     pass
                 elif self.path not in ("/api/load", "/api/chat"):
                     return self.send({"error": "Ask a grown-up: that's only available in Adults Mode."}, 403)
-                elif not kids.approved(d.get("model"), who):
+                elif not (kids.approved(d.get("model"), who) and carts.trusted(d.get("model"))):
                     raise ValueError("That model isn't available in this mode. Pick another, or ask a grown-up.")
             if self.path == "/api/book":
                 if d.get("action") in ("list", "delete"):
                     return self.send(handle_book(d, (who, (kids.player(self.headers) or {}).get("books", ""))))
                 with lock:
                     return self.send(handle_book(d, (who, (kids.player(self.headers) or {}).get("books", ""))))
-            if self.path == "/api/settings":
-                new = Path(d["dir"].strip()).expanduser()
-                if not d["dir"].strip() or not new.is_dir():
-                    raise ValueError("That folder was not found.")
-                DIR = new.resolve()
-                SETTINGS.write_text(json.dumps({"dir": str(DIR)}))
-                return self.send({"dir": str(DIR)})
+            if self.path == "/api/carts":
+                action, path, extra = d.get("action"), str(d.get("path") or ""), {}
+                if action == "insert":
+                    extra["path"] = carts.insert(path)
+                elif action == "eject":
+                    carts.eject(path)
+                elif action == "save":
+                    carts.set_save(path)
+                elif action == "kids":
+                    extra["allowed"] = carts.allow_kids(path, bool(d.get("on")))
+                else:
+                    raise ValueError("Unknown request.")
+                return self.send({"ok": True, **extra})
             if self.path == "/api/download":
                 repo, name = d["repo"], d["name"]
                 if not (re.fullmatch(r"[\w.-]+/[\w.-]+", repo) and re.fullmatch(r"[\w.-]+\.gguf", name)):
@@ -576,12 +578,6 @@ class H(BaseHTTPRequestHandler):
                 cid = d.get("conversation_id") or str(time.time_ns())
                 message = (d["system"] + "\n\n" if d.get("system") else "") + d["message"]
                 return self.send({"reply": waffler(cid, message), "conversation_id": cid})
-            if self.path == "/api/folder":
-                p = Path(d["dir"].strip()).expanduser()
-                if not d["dir"].strip() or not p.is_dir():
-                    raise ValueError("That folder was not found.")
-                FOLDERS.write_text(json.dumps(sorted({*map(str, extra_folders()), str(p.resolve())})))
-                return self.send({"ok": True})
             if self.path == "/api/restore":
                 with lock:
                     chats[str(d["id"])] = [{"role": "user" if i % 2 == 0 else "assistant", "content": str(t)}
@@ -644,5 +640,5 @@ class H(BaseHTTPRequestHandler):
             self.send({"error": "Too much text for this model's memory. Tap New chat or shorten it." if full
                        else "The local model did not answer."}, 502)
 
-print("Open http://127.0.0.1:8080   Game Modules folder:", DIR)
+print("Open http://127.0.0.1:8080   M-Cartridge save slot:", carts.save_dir())
 ThreadingHTTPServer(("127.0.0.1", 8080), H).serve_forever()
