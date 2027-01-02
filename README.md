@@ -42,7 +42,7 @@
 
 ### Linux
 
-Needs Python 3.12 or newer.
+Needs a recent Python 3.
 
 ```bash
 git clone https://github.com/irishtechconnect/Miscreant.git
