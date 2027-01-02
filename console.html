@@ -2,7 +2,8 @@
 <html lang="en"><head>
 <script>
 (()=>{const who=sessionStorage.mfWho;if(!who)return location.replace('/welcome');document.documentElement.classList.add(who);
-if(who!='adults'){const P=Storage.prototype,pre=who[0]+':';['getItem','setItem','removeItem'].forEach(f=>{const real=P[f];P[f]=function(k,...a){return real.call(this,this===localStorage?pre+k:k,...a)}})}})();
+const pre=sessionStorage.mfStore;if(pre==null||!sessionStorage.mfId)return location.replace('/welcome');
+if(pre){const P=Storage.prototype;['getItem','setItem','removeItem'].forEach(f=>{const real=P[f];P[f]=function(k,...a){return real.call(this,this===localStorage?pre+k:k,...a)}})}})();
 </script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Miscreant</title>
@@ -126,7 +127,7 @@ body[data-code=terminal] .code{--bg:#000;--fg:#3dff6e;--c:#1f9e45;--s:#b6ff8a;--
 <div id="footlinks" hidden><a href="https://irishtechconnect.com" target="_blank" rel="noopener">Irish Tech Connect</a><a href="https://github.com/irishtechconnect/Miscreant" target="_blank" rel="noopener">Miscreant on GitHub</a><a href="https://waffler.click" target="_blank" rel="noopener">Waffler.Click</a><small>These links open websites and need the internet.</small></div>
 <p>Chats with downloaded models stay on this device. The internet is needed to download models and for anything online.</p>
 <p>Runs on llama.cpp. Models belong to their makers, each under its own licence: Qwen (Alibaba), Llama (Meta, Built with Llama), SmolLM2 (Hugging Face), Phi (Microsoft), Dolphin (Cognitive Computations).</p>
-<p><b>Miscreant v1 RC42</b> by Irish Tech Connect</p>
+<p><b>Miscreant v1 RC43</b> by Irish Tech Connect</p>
 </footer>
 </main>
 <div id="menu" hidden role="dialog" aria-label="Choose AI model">
@@ -949,7 +950,7 @@ if(kid)window.cheat=()=>false;
 if(me!='adults'){
 document.querySelectorAll('#quick .acts button').forEach(b=>{if(b.textContent.includes('Get models'))b.classList.add('getbtn')});
 if(kid)document.querySelectorAll('.gc').forEach(c=>{if(c.textContent.includes('Roast Me'))c.style.display='none'})}
-fetch('/api/family').then(r=>r.json()).then(s=>{if(s.mode!=me){sessionStorage.removeItem('mfWho');location.replace('/welcome')}});
+fetch('/api/family').then(r=>r.json()).then(s=>{if(s.mode!=me||s.me?.id!=sessionStorage.mfId){sessionStorage.removeItem('mfWho');location.replace('/welcome')}});
 
 const bar=mk('div',{id:'areabar'}),edu=mk('section',{id:'edu'},mk('h2',{textContent:'Education'}),mk('p',{textContent:'Pick a subject. Nothing here is locked.'}));
 const who=btn({kids:'🧒 Kids',teens:'🧑‍🎓 Teens',adults:'🧑 Adults'}[me],async()=>{await fetch('/api/family',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"action":"lock"}'});sessionStorage.removeItem('mfWho');location.replace('/welcome')});
@@ -1320,7 +1321,7 @@ const card=mk('div'),box=mk('div',{id:'resetbox'},card);
 box.setAttribute('role','alertdialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Reset everything');
 const cancel=()=>box.remove(),say=()=>mk('p',{className:'note'});
 function first(){const note=say();note.setAttribute('aria-live','polite');
-card.replaceChildren(mk('h2',{textContent:'Are you sure you want to proceed?'}),mk('p',{textContent:'This wipes your Adults progress on this device.'}),
+card.replaceChildren(mk('h2',{textContent:'Are you sure you want to proceed?'}),mk('p',{textContent:`This wipes ${sessionStorage.mfName}'s progress on this device. Other players keep theirs.`}),
 btn('💾 Back up first',()=>{[...sets.querySelectorAll('button')].find(b=>b.textContent.includes('Back up everything')).click();note.textContent='✅ Backup downloaded. Check your Downloads folder.'},'safe'),
 btn('🗑️ Delete',second,'wipe'),btn('Cancel',cancel,''),note)}
 async function second(){
@@ -1329,12 +1330,12 @@ const note=say();note.style.color='#ff9aa4';note.setAttribute('role','alert');
 const ul=items=>mk('ul',{},...items.map(([icon,text],i)=>{const x=mk('i',{textContent:icon});x.setAttribute('aria-hidden','true');x.style.animationDelay=i*.15+'s';return mk('li',{},x,mk('span',{textContent:text}))}));
 const yes=btn('Yes, reset everything',async()=>{yes.disabled=true;note.textContent='';
 try{
-if(pin){const r=await fetch('/api/family',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'adult',pin:pin.value})}),d=await r.json();if(!r.ok||d.error)throw Error(d.error||'Wrong PIN.')}
+if(pin){const r=await fetch('/api/family',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify',pin:pin.value})}),d=await r.json();if(!r.ok||d.error)throw Error(d.error||'Wrong PIN.')}
 for(const t of list('threads')){const r=await fetch('/api/forget',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:t.id})});if(!r.ok)throw Error('Could not delete your chats. Nothing else was reset.')}
 KEYS.forEach(k=>localStorage.removeItem(k));location.replace('/')
 }catch(e){note.textContent=e.message;yes.disabled=false}},'wipe');
 card.replaceChildren(mk('h2',{textContent:'⚠️ Last warning'}),mk('h3',{textContent:'You will lose'}),
-ul([['⚡','All XP and your level'],['💬','Every Adults chat'],['🔒','Unlocked models lock again'],['🕹️','Arcade locks again'],['🃏','Your character cards'],['🏆','Scores, streak and Daily Quest'],['🎨','Your theme and look']]),
+ul([['⚡','All XP and your level'],['💬','All your chats'],['🔒','Unlocked models lock again'],['🕹️','Arcade locks again'],['🃏','Your character cards'],['🏆','Scores, streak and Daily Quest'],['🎨','Your theme and look']]),
 mk('h3',{textContent:'You will keep'}),
 ul([['📦','Downloaded models'],['🔑','Parent PIN'],['📚',"Mimi's books"],['🖼️','Custom card art'],['📄','Agents and protocols'],['📁','Model folder setting']]),
 ...(pin?[pin]:[]),yes,btn('Cancel',cancel,''),note)}
@@ -1346,4 +1347,32 @@ row.append(btn('♻️ Reset everything',reset,'go wipe'));
 /* colour themes keep the loader dark in Light mode too, so its buttons must follow the theme */
 :root[data-skin]:not([data-skin=neon]) #menu#menu button:not(.cover):not(.pulse){background:var(--card);color:var(--ink);border-color:var(--a1)}
 </style>
+<style>
+#power{flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:50%;border:2px solid var(--a2,#ffc83d);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#power svg{width:22px;height:22px;fill:none;stroke:var(--a2,#ffc83d);stroke-width:2.4;stroke-linecap:round}
+#powermenu{position:fixed;top:64px;right:12px;z-index:9;min-width:210px;padding:8px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--a1,#38c6ff);box-shadow:0 18px 50px #000a}
+#powermenu[hidden]{display:none}
+#powermenu p{margin:4px 10px 8px;font-weight:800;overflow-wrap:anywhere}
+#powermenu button{display:block;width:100%;margin-top:4px;padding:12px;text-align:left;border:0;border-radius:12px;background:#ffffff14;color:inherit;font:700 1rem system-ui,sans-serif;cursor:pointer}
+main>header{gap:6px}
+.hello{overflow-wrap:anywhere}
+@media(max-width:400px){main>header{gap:4px}main>header>b{letter-spacing:.06em!important;font-size:.92rem}#power#power,#cardsbtn#cardsbtn{flex-basis:36px;width:36px;height:36px}}
+</style>
+<script>
+(()=>{
+const name=sessionStorage.mfName||'';
+const out=async()=>{try{await fetch('/api/family',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"action":"lock"}'})}finally{['mfWho','mfId','mfStore','mfName'].forEach(k=>sessionStorage.removeItem(k));location.replace('/welcome')}};
+const mk=(t,props={},...k)=>{const e=Object.assign(document.createElement(t),props);e.append(...k);return e};
+const power=mk('button',{id:'power',type:'button'});power.setAttribute('aria-label','Power menu');power.setAttribute('aria-expanded','false');
+power.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.5a8 8 0 1010 0"/></svg>';
+const menu=mk('div',{id:'powermenu',hidden:true},mk('p',{textContent:'👤 '+name}),mk('button',{type:'button',textContent:'🔁 Switch player',onclick:out}),mk('button',{type:'button',textContent:'⏻ Log out',onclick:out}));
+const set=open=>{menu.hidden=!open;power.setAttribute('aria-expanded',open)};
+power.onclick=e=>{e.stopPropagation();set(menu.hidden)};
+addEventListener('click',e=>{if(!menu.contains(e.target))set(false)});addEventListener('keydown',e=>{if(e.key=='Escape')set(false)});
+document.querySelector('main>header').append(power);document.body.append(menu);
+const h1=document.querySelector('main>h1');if(h1&&name){h1.classList.add('hello');if(name.length>12)h1.style.fontSize='1.6rem';h1.textContent='Welcome back, '+name}
+const row=document.querySelector('#sets .lockrow');
+if(row)row.append(mk('button',{type:'button',className:'go',textContent:'⏻ Log out',onclick:out}));
+})();
+</script>
 </body></html>

@@ -31,38 +31,119 @@ h1{margin:-6px 0 4px;font-size:2rem;text-shadow:0 0 18px #39ff6a66}
 .door svg{position:absolute;right:14px;top:50%;translate:0 -50%;width:42px;height:42px;fill:none;stroke:var(--c,#7dff2e);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px var(--c,#7dff2e))}
 .fine{margin:22px 0 0;line-height:1.5}
 .fine::before{content:'';display:block;width:70%;height:2px;margin:0 auto 10px;background:linear-gradient(90deg,transparent,#ffc83d,transparent)}
+#view h1{font-size:1.8rem}
+.stage{position:relative;height:min(330px,46dvh);min-height:250px;margin:4px -6.5% 0;perspective:900px;overflow:hidden;touch-action:pan-y}
+.player{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;width:min(62%,calc(min(330px,46dvh) * .66));padding:6px;border:3px solid var(--c);border-radius:22px;background:#06100a;color:#fff;box-shadow:0 0 20px -2px var(--c);cursor:pointer;transition:transform .3s,opacity .3s;user-select:none;font:inherit}
+.player img{display:block;width:100%;height:auto;aspect-ratio:1;border:0;border-radius:14px;object-fit:cover;pointer-events:none}
+.player b{display:block;margin:8px 2px 0;font:900 italic 1.25rem/1.15 system-ui;overflow-wrap:anywhere}
+.player small{display:block;margin:3px 0 2px;color:var(--c);font-weight:800;font-size:.85rem}
+.player .plus{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:14px;background:#ffffff10;font-size:4.5rem;color:var(--c)}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.bar button{padding:11px 18px;border:2px solid var(--c,#39ff6a);border-radius:99px;background:#0b1a12;color:#fff;font:800 1rem system-ui;cursor:pointer}
+.bar .play{flex:1;max-width:220px;background:var(--c,#39ff6a);color:#021006}
+.count{margin:6px 0 0;font-size:.8rem;opacity:.7}
+.field{display:block;margin-top:12px;font-weight:800;text-align:left}
+.name{display:flex;gap:8px;margin-top:6px}
+.name input{margin:0;flex:1;min-width:0;letter-spacing:0;font-size:1.2rem}
+.chips,.faces{display:grid;gap:8px;margin-top:6px}
+.chips{grid-template-columns:repeat(3,1fr)}
+.faces{grid-template-columns:repeat(4,1fr)}
+.chips button,.faces button,.dice{border:2px solid #ffffff33;border-radius:14px;background:#0b1a12;color:#fff;font:800 1rem system-ui;cursor:pointer;padding:10px 4px}
+.faces button{padding:3px;line-height:0}
+.faces img{display:block;width:100%;height:auto;aspect-ratio:1;border:0;border-radius:10px}
+.chips button[aria-pressed=true],.faces button[aria-pressed=true]{border-color:#39ff6a;box-shadow:0 0 12px -1px #39ff6a;background:#14351f}
+.danger{background:#d92b3a!important;border-color:#d92b3a!important}
+@media (prefers-reduced-motion:reduce){.player{transition:none}}
 </style></head><body><main><img class="art top" src="/covers/welcome-top-banner.webp" alt="Miscreant"><div id="view"></div><p id="msg" role="alert"></p><img class="art foot" src="/covers/welcome-foot-banner.webp" alt=""></main>
 <script>
 const view=document.getElementById('view'),msg=document.getElementById('msg');
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const post=async body=>{const r=await fetch('/api/family',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Error(d.error);return d};
-const show=(title,...kids)=>{msg.textContent='';view.textContent='';view.append(el('h1',{textContent:title}),...kids)};
-const ICONS={Kids:'<path d="M13 13h22c7 0 10 18 7 22s-8-4-11-6H17c-3 2-8 10-11 6s0-22 7-22zM13 21h8M17 17v8M31 19h.1M35 23h.1"/>',Teens:'<path d="M9 11h30v22H9zM4 38h40M21 17l-6 5 6 5M27 17l6 5-6 5"/>',Adults:'<path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11zM18 23h12v10H18zM20 23v-4a4 4 0 018 0v4"/>'};
-const door=(title,sub,onclick)=>{const b=el('button',{className:'door',onclick},title,el('small',{textContent:sub})),k=Object.keys(ICONS).find(k=>title.includes(k));if(k)b.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[k]}</svg>`);return b};
+const info=async()=>(await fetch('/api/family')).json();
+let keys=null;
+const show=(title,...kids)=>{keys=null;msg.textContent='';view.textContent='';view.append(el('h1',{textContent:title}),...kids);scrollTo(0,0)};
+const button=(text,onclick,cls='go')=>el('button',{type:'button',className:cls,textContent:text,onclick});
+const backBtn=(to=who)=>button('Back',to,'back');
+const go=name=>async(...a)=>{try{await name(...a)}catch(e){msg.textContent=e.message;msg.scrollIntoView({block:'nearest'})}};
 const pinBox=label=>{const i=el('input',{type:'password',inputMode:'numeric',maxLength:8,placeholder:'••••',autocomplete:'off'});i.setAttribute('aria-label',label);return i};
-const backBtn=()=>el('button',{className:'back',textContent:'Back',onclick:who});
-const go=name=>async()=>{try{await name()}catch(e){msg.textContent=e.message}};
-function who(){sessionStorage.removeItem('mfWho');post({action:'lock'}).catch(()=>{});show("Who's playing?",
-door('🧒 Kids','Ages 8 to 12. Safer models and replies.',go(()=>needPin(async()=>{await post({action:'kids'});area()}))),
-door('🧑‍🎓 Teens','Ages 13 to 17. Standard models, no word filter.',go(()=>needPin(teens))),
-door('🧑 Adults','18 and over. Everything, no filter. Needs the parent PIN.',go(()=>needPin(pin=>pin?enterAdults(pin):askPin('Enter Adults Mode',enterAdults)))));
-fetch('/api/family').then(r=>r.json()).then(s=>{if(view.querySelector('.door'))view.append(el('p',{className:'fine',textContent:`Internet needed once to download a model (smallest: ${s.smallest} GB). It stays on your device and works offline.`}))})}
-const button=(text,onclick)=>el('button',{className:'go',textContent:text,onclick});
 const onEnter=(i,f)=>i.onkeydown=e=>{if(e.key=='Enter')f()};
-async function needPin(next){const s=await(await fetch('/api/family')).json();if(s.pin)return next();
+const KIND={adults:['Adult','#ffc83d'],teens:['Teen','#2fd8ff'],kids:['Kid','#7dff2e']};
+const FACES=['waffler','blake','mimi','speedster','rookie-red','rookie-blue','allrounder','sidekick','tactician','mage','coder','miscreant'];
+const face=k=>`/covers/av-${k}-banner.webp`;
+const A=['Pixel','Neon','Turbo','Cosmic','Byte','Quantum','Glitch','Laser','Nova','Circuit','Rocket','Echo','Lucky','Mighty','Shamrock','Volt'];
+const B=['Pilot','Otter','Ninja','Falcon','Wizard','Fox','Comet','Badger','Bot','Sprite','Raven','Panda','Rover','Hopper','Gizmo','Hare'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let at=0;
+
+/* the selector: the same swipeable cards as the model loader */
+function who(){['mfWho','mfId','mfStore','mfName'].forEach(k=>sessionStorage.removeItem(k));go(async()=>{await post({action:'lock'}).catch(()=>{});const s=await info();s.players.length?selector(s):welcome(s)})()}
+function welcome(s){show('Welcome to Miscreant',el('p',{textContent:'First, set up a grown-up. You can add the rest of the household after.'}),
+button('Set up your player',go(()=>manage(pin=>editor(s,pin,null)))),el('p',{className:'fine',textContent:`Internet needed once to download a model (smallest: ${s.smallest} GB). It stays on your device and works offline.`}))}
+function selector(s){const people=s.players,cards=[...people];if(people.length<12)cards.push(null);at=Math.min(at,cards.length-1);
+const stage=el('div',{className:'stage'}),play=button('',go(()=>choose(s,cards[at])),'play'),count=el('p',{className:'count'}),bar=el('div',{className:'bar'});
+const move=d=>{at=(at+d+cards.length)%cards.length;place()};
+const prev=button('◀',()=>move(-1),''),next=button('▶',()=>move(1),'');prev.setAttribute('aria-label','Previous player');next.setAttribute('aria-label','Next player');bar.append(prev,play,next);
+cards.forEach((p,i)=>{const c=el('button',{type:'button',className:'player'});c.style.setProperty('--c',p?KIND[p.type][1]:'#39ff6a');
+c.append(...(p?[el('img',{src:face(p.avatar),alt:''}),el('b',{textContent:p.name}),el('small',{textContent:KIND[p.type][0]+(p.type=='adults'||p.ownpin?' 🔒':'')})]:[el('span',{className:'plus',textContent:'+'}),el('b',{textContent:'Add player'}),el('small',{textContent:'Grown-ups only'})]));
+c.onclick=()=>{if(i!=at){at=i;place()}else play.click()};stage.append(c)});
+const place=()=>{const n=cards.length;[...stage.children].forEach((c,i)=>{let o=((i-at)%n+n)%n;if(o>n/2)o-=n;const far=Math.abs(o)>1;
+c.style.transform=`translate(-50%,-50%) translateX(${o*72}%) rotateY(${-Math.sign(o)*36}deg) scale(${o?.74:1})`;c.style.opacity=far?0:o?.6:1;c.style.zIndex=10-Math.abs(o);c.style.pointerEvents=far?'none':'auto';c.tabIndex=o?-1:0});
+const p=cards[at];play.textContent=p?'▶ Play':'+ Add player';bar.style.setProperty('--c',p?KIND[p.type][1]:'#39ff6a');count.textContent=p?`Player ${at+1} of ${people.length}. Swipe, arrow keys or gamepad.`:'Add someone new.'};
+let x0=null;stage.onpointerdown=e=>{x0=e.clientX};stage.onpointerup=e=>{if(x0!=null&&Math.abs(e.clientX-x0)>40)move(e.clientX<x0?1:-1);x0=null};
+const edit=button('Edit players',go(()=>manage(pin=>{const p=cards[at]||people[0];editor(s,pin,p)})),'back');
+show("Who's playing?",stage,bar,count,edit);place();
+keys={ArrowLeft:()=>move(-1),ArrowRight:()=>move(1),Enter:()=>play.click()};let held={};
+(function pad(){if(!stage.isConnected)return;let g;try{g=[...navigator.getGamepads()].find(Boolean)}catch{return}
+if(g)[[14,()=>move(-1)],[15,()=>move(1)],[0,()=>play.click()]].forEach(([k,f])=>{const d=g.buttons[k]?.pressed;if(d&&!held[k])f();held[k]=d});requestAnimationFrame(pad)})()}
+addEventListener('keydown',e=>{const f=keys&&keys[e.key];if(f&&(e.key!='Enter'||!e.target.closest('button'))){e.preventDefault();f()}});
+
+async function choose(s,p){if(!p)return manage(pin=>editor(s,pin,null));
+const r=await post({action:'login',id:p.id});
+if(r.need_pin)return askPin(p.type=='teens'&&p.ownpin?`${p.name}'s PIN`:'Parent PIN',`Play as ${p.name}`,async pin=>arrive(p,await post({action:'login',id:p.id,pin})),p.type=='teens'&&p.ownpin);
+arrive(p,r)}
+function arrive(p,r){if(r.need_pin)throw Error('That PIN is needed.');const done=area=>{sessionStorage.mfWho=p.type;sessionStorage.mfId=p.id;sessionStorage.mfStore=p.store;sessionStorage.mfName=p.name;sessionStorage.mfArea=area||'arcade';location.replace('/')};
+const next=()=>p.type!='kids'?done():show(`Hiya ${p.name}!`,door('🎮 Arcade','Games, characters and banter.',()=>done('arcade'),'M13 13h22c7 0 10 18 7 22s-8-4-11-6H17c-3 2-8 10-11 6s0-22 7-22zM13 21h8M17 17v8M31 19h.1M35 23h.1'),door('🎓 Education','Lessons and subjects. Nothing locked.',()=>done('edu'),'M9 11h30v22H9zM4 38h40M21 17l-6 5 6 5M27 17l6 5-6 5'),backBtn());
+r.code?showCode(r.code,next):next()}
+function door(title,sub,onclick,icon){const b=el('button',{type:'button',className:'door',onclick},title,el('small',{textContent:sub}));b.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${icon}"/></svg>`);return b}
+
+/* grown-up PIN: set it the first time, ask for it afterwards */
+async function manage(next){const s=await info();if(s.pin)return askPin('Parent PIN','Continue',async pin=>{const r=await post({action:'verify',pin});r.code?showCode(r.code,()=>next(pin)):next(pin)});
 const a=pinBox('New parent PIN'),b=pinBox('Repeat PIN');
-const save=go(async()=>{if(a.value!=b.value)throw Error('The two PINs do not match.');const r=await post({action:'setup',pin:a.value});showCode(r.code,go(()=>next(a.value)))});
+const save=go(async()=>{if(a.value!=b.value)throw Error('The two PINs do not match.');const r=await post({action:'setup',pin:a.value});showCode(r.code,()=>next(a.value))});
 onEnter(b,save);show('Grown-up: set a parent PIN',el('p',{textContent:'4 to 8 digits. Keep it from the kids.'}),a,b,button('Save PIN',save),backBtn());a.focus()}
 function showCode(code,next){show('Write this down',el('p',{textContent:'Your recovery code. It resets the PIN if you forget it. It is only shown once, so keep it away from the kids.'}),el('p',{className:'code',textContent:code}),button("I've written it down",next))}
-async function teens(){const r=await post({action:'teens'});if(!r.need_pin)return enter('teens');
-askPin('Start Teens Mode',async pin=>{await post({action:'teens',pin});enter('teens')})}
-async function enterAdults(pin){const r=await post({action:'adult',pin});r.code?showCode(r.code,()=>enter('adults')):enter('adults')}
-function askPin(label,done){const a=pinBox('Parent PIN');const ok=go(()=>done(a.value));onEnter(a,ok);
-show('Parent PIN',a,button(label,ok),el('button',{className:'back',textContent:'Forgot PIN?',onclick:forgot}),backBtn());a.focus()}
+function askPin(title,label,done,own){const a=pinBox(title),ok=go(()=>done(a.value));onEnter(a,ok);
+show(title,a,button(label,ok),...(own?[el('p',{textContent:'Forgot it? A grown-up can reset it under Edit players.'})]:[button('Forgot PIN?',forgot,'back')]),backBtn());a.focus()}
 function forgot(){const c=el('input',{placeholder:'XXXX-XXXX-XXXX',autocomplete:'off',autocapitalize:'characters',maxLength:20}),a=pinBox('New PIN'),b=pinBox('Repeat new PIN');c.setAttribute('aria-label','Recovery code');c.style.letterSpacing='.08em';
 const reset=go(async()=>{if(a.value!=b.value)throw Error('The two PINs do not match.');const r=await post({action:'recover',code:c.value,pin:a.value});showCode(r.code,who)});
 onEnter(b,reset);show('Reset the PIN',el('p',{textContent:'Enter your recovery code, then a new PIN.'}),c,a,b,button('Reset PIN',reset),backBtn());c.focus()}
-function enter(mode,name='arcade'){sessionStorage.mfWho=mode;sessionStorage.mfArea=name;if(mode=='adults')localStorage.setItem('adult','1');location.replace('/')}
-function area(){show('What are we doing?',door('🎮 Arcade','Games, characters and banter.',()=>enter('kids')),door('🎓 Education','Lessons and subjects. Nothing locked.',()=>enter('kids','edu')),backBtn())}
+
+/* add or edit a player (parent PIN already checked) */
+function editor(s,pin,p){const first=!s.players.length;let kind=p?p.type:first?'adults':'kids',avatar=p?p.avatar:first?'waffler':pick(FACES.slice(0,11));
+const name=el('input',{maxLength:20,autocomplete:'off',placeholder:'Username',value:p?p.name:pick(A)+pick(B)});name.setAttribute('aria-label','Username');
+const dice=button('🎲',()=>{name.value=pick(A)+pick(B)},'dice');dice.setAttribute('aria-label','Suggest a username');
+const chips=el('div',{className:'chips'}),faces=el('div',{className:'faces'}),own=el('input',{type:'password',inputMode:'numeric',maxLength:8,autocomplete:'off',placeholder:p&&p.ownpin?'New PIN (blank keeps it)':'Optional, 4 to 8 digits'});own.setAttribute('aria-label','Teen PIN');own.style.cssText='letter-spacing:0;font-size:1.1rem';
+let drop=false;const ownWrap=el('div',{},el('label',{className:'field',textContent:'Own PIN for this teen'}),own);
+if(p&&p.ownpin){const off=button('Remove their PIN',()=>{drop=!drop;off.textContent=drop?'PIN will be removed on Save':'Remove their PIN'},'back');ownWrap.append(off)}
+const draw=()=>{if(kind=='kids'&&avatar=='miscreant')avatar='waffler';ownWrap.hidden=kind!='teens';
+[...chips.children].forEach(c=>c.setAttribute('aria-pressed',c.dataset.k==kind));
+faces.textContent='';FACES.filter(k=>kind!='kids'||k!='miscreant').forEach(k=>{const b=el('button',{type:'button',onclick:()=>{avatar=k;draw()}},el('img',{src:face(k),alt:''}));b.setAttribute('aria-label','Login card '+k);b.setAttribute('aria-pressed',k==avatar);faces.append(b)})};
+for(const k of ['kids','teens','adults']){const c=button(KIND[k][0],()=>{kind=k;draw()},'');c.dataset.k=k;chips.append(c)}
+const save=go(async()=>{const body={pin,name:name.value,avatar};
+if(p)await post({...body,action:'edit',id:p.id,own:drop?'':own.value||null});else await post({...body,action:'create',type:kind,own:own.value});
+const now=await info();at=p?at:now.players.length-1;selector(now)});
+const extra=[];
+if(p){const del=button(`Delete ${p.name}`,go(async()=>{if(del.textContent!='Tap again to delete for good'){del.textContent='Tap again to delete for good';return}
+let chats=[];try{chats=(JSON.parse(localStorage.getItem(p.store+'threads'))||[]).map(t=>t.id)}catch{}
+await post({action:'delete',pin,id:p.id,chats});wipe(p.store);at=0;const now=await info();now.players.length?selector(now):welcome(now)}),'go danger');
+const others=s.players.length>1?[el('label',{className:'field',textContent:'Edit a different player'}),(()=>{const sel=el('select',{onchange:()=>editor(s,pin,s.players[sel.selectedIndex])});sel.style.cssText='width:100%;margin-top:6px;padding:10px;border-radius:12px;background:#000;color:#fff;font:inherit';s.players.forEach(q=>sel.add(new Option(`${q.name} (${KIND[q.type][0]})`,q.id,false,q.id==p.id)));return sel})()]:[];
+extra.push(del,...others)}
+show(p?'Edit player':first?'Your player':'New player',
+...(p||first?[]:[el('label',{className:'field',textContent:'Who is it for?'}),chips]),
+el('label',{className:'field',textContent:'Username'}),el('div',{className:'name'},name,dice),
+el('label',{className:'field',textContent:'Login card'}),faces,ownWrap,button(p?'Save':'Create player',save),...extra,backBtn());draw()}
+/* remove a deleted player's data from this browser */
+const SAVED=['xp','msgs','streak','played','codes','votes','vs','quest','threads','owned','spent','freebies','read','modes','membest','netbest','skin','dark','view','theme','ink','adult'];
+function wipe(store){SAVED.forEach(k=>localStorage.removeItem(store+k))}
 who();
 </script></body></html>

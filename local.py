@@ -335,8 +335,8 @@ def save_book(folder, book):
     book_files(folder, book["id"])[1].write_text(markdown(book), encoding="utf-8")
 
 
-def handle_book(d, who):
-    folder, action, bid = BOOKS / who, d.get("action"), str(d.get("id") or "")
+def handle_book(d, shelf):
+    folder, action, bid = BOOKS / shelf[0] / shelf[1], d.get("action"), str(d.get("id") or "")
     if action == "list":
         found_books = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"), reverse=True)]
         return [{"id": b["id"], "title": b["title"], "done": len(b["chapters"])} for b in found_books]
@@ -419,7 +419,9 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/welcome":
                 return self.send((HERE / "welcome.html").read_bytes(), kind="text/html; charset=utf-8")
             if u.path == "/api/family":
-                return self.send({"pin": kids.pin_set(), "mode": who, "smallest": min(c["size"] for c in CATALOG)})
+                me = kids.player(self.headers)
+                return self.send({"pin": kids.pin_set(), "mode": who, "me": kids.public(me) if me else None,
+                                  "players": kids.listing(), "smallest": min(c["size"] for c in CATALOG)})
             if u.path == "/api/cards":
                 return self.send(cards(who))
             if u.path == "/api/stories":
@@ -506,13 +508,26 @@ class H(BaseHTTPRequestHandler):
                     return self.send({"code": kids.set_pin(pin)})
                 if action == "recover":
                     return self.send({"code": kids.recover(str(d.get("code", "")), pin)}, cookie="")
-                if action == "adult":
-                    token, code = kids.adult(pin)
-                    return self.send({"code": code}, cookie=token)
-                if action == "teens":
-                    token = kids.teen(pin)
-                    return self.send({"ok": True}, cookie=token) if token else self.send({"need_pin": True})
-                (kids.kids_mode if action == "kids" else kids.lock)(self.headers)
+                if action == "verify":
+                    return self.send({"code": kids.check_parent(pin)})
+                if action == "login":
+                    token, code = kids.login(str(d.get("id")), pin)
+                    return self.send({"code": code}, cookie=token) if token else self.send({"need_pin": True})
+                if action == "create":
+                    return self.send(kids.create(pin, d.get("name", ""), d.get("type"), d.get("avatar"), str(d.get("own") or "")))
+                if action == "edit":
+                    own = d.get("own")
+                    return self.send(kids.change(pin, d.get("id"), d.get("name", ""), d.get("avatar"), None if own is None else str(own)))
+                if action == "delete":
+                    gone = kids.remove(pin, d.get("id"))
+                    with lock:
+                        for cid in d.get("chats") or []:
+                            chats.pop(str(cid), None)
+                        remember()
+                    return self.send(gone)
+                if action != "lock":
+                    raise ValueError("Unknown request.")
+                kids.lock(self.headers)
                 return self.send({"ok": True}, cookie="")
             story = self.path == "/api/chat" and str(d.get("bot")) in STORY_BOTS
             if story:
@@ -530,9 +545,9 @@ class H(BaseHTTPRequestHandler):
                     raise ValueError("That model isn't available in this mode. Pick another, or ask a grown-up.")
             if self.path == "/api/book":
                 if d.get("action") in ("list", "delete"):
-                    return self.send(handle_book(d, who))
+                    return self.send(handle_book(d, (who, (kids.player(self.headers) or {}).get("books", ""))))
                 with lock:
-                    return self.send(handle_book(d, who))
+                    return self.send(handle_book(d, (who, (kids.player(self.headers) or {}).get("books", ""))))
             if self.path == "/api/settings":
                 new = Path(d["dir"].strip()).expanduser()
                 if not d["dir"].strip() or not new.is_dir():

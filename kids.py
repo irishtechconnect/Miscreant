@@ -55,18 +55,23 @@ def set_pin(pin):
     return code
 
 
-def _verify(secret, salt_key, hash_key, what):
-    if not pin_set():
-        raise ValueError("Set a parent PIN first.")
+def _attempt(secret, salt, expected, what):
+    """Compare a PIN or code against its hash, locking for a minute after five misses."""
     if time.time() < _fails[1]:
         raise ValueError(f"Too many wrong tries. Wait {int(_fails[1] - time.time()) + 1} seconds.")
-    data = _load()
-    if not hmac.compare_digest(_hash(secret, data.get(salt_key, "")), data.get(hash_key, "")):
+    if not hmac.compare_digest(_hash(secret, salt), expected):
         _fails[0] += 1
         if _fails[0] >= 5:
             _fails[:] = [0, time.time() + 60]
         raise ValueError(f"Wrong {what}.")
     _fails[0] = 0
+
+
+def _verify(secret, salt_key, hash_key, what):
+    if not pin_set():
+        raise ValueError("Set a parent PIN first.")
+    data = _load()
+    _attempt(secret, data.get(salt_key, ""), data.get(hash_key, ""), what)
     return data
 
 
@@ -86,32 +91,142 @@ def _remember(who):
         _save({**_load(), "last": who})
 
 
-def _issue(who):
+# Player profiles. "store" is the prefix of that player's saved data in the browser. The first profile of each
+# age group takes over the data saved before profiles existed, so nothing has to be moved.
+TYPES = ("adults", "teens", "kids")
+LEGACY = {"adults": "", "teens": "teens:", "kids": "kids:"}
+AVATARS = ("waffler", "blake", "mimi", "speedster", "rookie-red", "rookie-blue", "allrounder", "sidekick",
+           "tactician", "mage", "coder", "miscreant")
+MAX_PROFILES = 12
+
+
+def _issue(profile):
     token = secrets.token_urlsafe(24)
-    _tokens[token] = who
-    _remember(who)
+    _tokens[token] = dict(profile)
+    _remember(profile["type"])
     return token
 
 
-def adult(pin):
-    """Token for Adults Mode, plus a recovery code if this PIN never had one."""
+def _profiles():
+    return _load().get("profiles", []) if pin_set() else []
+
+
+def public(p):
+    return {"id": p["id"], "name": p["name"], "type": p["type"], "avatar": p["avatar"], "store": p["store"],
+            "ownpin": "hash" in p}
+
+
+def listing():
+    return [public(p) for p in _profiles()]
+
+
+def _find(data, pid):
+    found = next((p for p in data.get("profiles", []) if p["id"] == pid), None)
+    if not found:
+        raise ValueError("That player no longer exists.")
+    return found
+
+
+def check_parent(pin):
+    """Check the parent PIN, and hand out a recovery code if this PIN never had one."""
     data = _verify(pin, "salt", "hash", "PIN")
+    if "rhash" in data:
+        return None
+    code = _new_code(data)
+    _save(data)
+    return code
+
+
+def _clean(data, name, avatar, kind, skip=None):
+    name = " ".join(str(name).split())
+    if not re.fullmatch(r"[\w .'-]{2,20}", name):
+        raise ValueError("Use 2 to 20 letters or numbers for the username.")
+    if any(p["name"].lower() == name.lower() and p["id"] != skip for p in data.get("profiles", [])):
+        raise ValueError("That username is taken.")
+    if avatar not in AVATARS or (kind == "kids" and avatar == "miscreant"):
+        raise ValueError("Pick a login card.")
+    return name
+
+
+def _own_pin(profile, pin):
+    _check_pin_format(pin)
+    profile["salt"] = secrets.token_hex(16)
+    profile["hash"] = _hash(pin, profile["salt"])
+
+
+def create(pin, name, kind, avatar, own=""):
+    check_parent(pin)
+    data = _load()
+    people = data.setdefault("profiles", [])
+    if len(people) >= MAX_PROFILES:
+        raise ValueError(f"{MAX_PROFILES} players is the limit. Delete one first.")
+    if kind not in TYPES:
+        raise ValueError("Pick Kid, Teen or Adult.")
+    if kind != "adults" and not any(p["type"] == "adults" for p in people):
+        raise ValueError("Create a grown-up's player first.")
+    pid = "p" + secrets.token_hex(4)
+    profile = {"id": pid, "type": kind, "avatar": avatar, "name": _clean(data, name, avatar, kind)}
+    claimed = data.setdefault("claimed", [])
+    if kind in claimed:
+        profile["store"], profile["books"] = pid + ":", pid
+    else:
+        profile["store"], profile["books"] = LEGACY[kind], ""
+        claimed.append(kind)
+    if kind == "teens" and own:
+        _own_pin(profile, own)
+    people.append(profile)
+    _save(data)
+    return public(profile)
+
+
+def change(pin, pid, name, avatar, own=None):
+    """Rename, new login card, or set (digits) or remove ("") a teenager's own PIN."""
+    check_parent(pin)
+    data = _load()
+    profile = _find(data, pid)
+    profile["name"] = _clean(data, name, avatar, profile["type"], skip=pid)
+    profile["avatar"] = avatar
+    if profile["type"] == "teens" and own is not None:
+        if own:
+            _own_pin(profile, own)
+        else:
+            profile.pop("salt", None)
+            profile.pop("hash", None)
+    _save(data)
+    return public(profile)
+
+
+def remove(pin, pid):
+    check_parent(pin)
+    data = _load()
+    profile = _find(data, pid)
+    if profile["type"] == "adults" and sum(p["type"] == "adults" for p in data["profiles"]) == 1:
+        raise ValueError("Keep at least one grown-up player.")
+    data["profiles"].remove(profile)
+    _save(data)
+    for token in [t for t, p in _tokens.items() if p["id"] == pid]:
+        del _tokens[token]
+    return public(profile)
+
+
+def login(pid, pin):
+    """Token for a player, or None when a PIN is needed first. Adults always need the parent PIN."""
+    profile = _find(_load() if pin_set() else {}, pid)
     code = None
-    if "rhash" not in data:
-        code = _new_code(data)
-        _save(data)
-    return _issue("adults"), code
-
-
-def teen(pin):
-    """Token for Teens Mode. The PIN is only needed if the app was last used by a child."""
-    if not pin_set():
-        raise ValueError("Set a parent PIN first.")
-    if _load().get("last") == "kids":
+    if profile["type"] == "adults":
         if not pin:
-            return None
-        _verify(pin, "salt", "hash", "PIN")
-    return _issue("teens")
+            return None, None
+        code = check_parent(pin)
+    elif profile["type"] == "teens":
+        if "hash" in profile:
+            if not pin:
+                return None, None
+            _attempt(pin, profile["salt"], profile["hash"], "PIN")
+        elif _load().get("last") == "kids":  # stops a younger child from tapping a teenager's card
+            if not pin:
+                return None, None
+            check_parent(pin)
+    return _issue(profile), code
 
 
 def _token(headers):
@@ -119,17 +234,18 @@ def _token(headers):
     return found[1] if found else None
 
 
+def player(headers):
+    return _tokens.get(_token(headers))
+
+
 def mode(headers):
-    return _tokens.get(_token(headers), "kids")  # anything unrecognised is treated as a child
+    return (player(headers) or {}).get("type", "kids")  # anything unrecognised is treated as a child
 
 
 def lock(headers):
-    _tokens.pop(_token(headers), None)
-
-
-def kids_mode(headers):
-    lock(headers)
-    _remember("kids")
+    gone = _tokens.pop(_token(headers), None)
+    if gone:
+        _remember(gone["type"])
 
 
 # Only these standard models, matched on the whole file name.

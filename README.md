@@ -1,49 +1,134 @@
-# Miscreant
-A character-driven AI playground where LLMs become personalities. Meet Miscreant, The Original Rogue. A little trouble. A lot of intelligence.
+<p align="center">
+  <img src="covers/welcome-top-banner.webp" alt="Miscreant" width="720">
+</p>
 
-A console-style, local-first AI front end by Irish Tech Connect. Runs GGUF models with llama.cpp.
+<h3 align="center">A games console for local AI. Your models, your device, your characters.</h3>
 
-## Linux
-    bash install.sh
-Downloads llama.cpp if missing and adds a launcher. Default models folder: ~/A.I./LLM/Models
+<p align="center">
+  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release_RC43-ffc83d?style=for-the-badge">
+  <img alt="Runs on llama.cpp" src="https://img.shields.io/badge/inference-llama.cpp-39ff6a?style=for-the-badge">
+  <img alt="Python standard library" src="https://img.shields.io/badge/Python-stdlib_only-38c6ff?style=for-the-badge&logo=python&logoColor=white">
+  <img alt="Platforms: Android and Linux" src="https://img.shields.io/badge/platform-Android_%7C_Linux-c86bff?style=for-the-badge">
+</p>
 
-## Android (Termux)
-    bash install-android.sh
-Needs Termux and Termux:Widget from the same source. Allow "Display over other apps"
-and set battery use to Unrestricted.
+<p align="center">
+  <b>Miscreant</b> is a local-first front end for GGUF models. Every model is a character card:
+  pick one, equip it and chat, play or learn. No cloud account, no framework, no build step.
+</p>
 
-## Files
-- local.py: server, model scanning, downloads, chat
-- console.html: the interface
-- covers/: model art, matched by part of the model's file name
-- personas.json: per-model personalities
+<p align="center">
+  <img src="docs/players.jpg" alt="Player selector" width="24%">
+  <img src="docs/dashboard.jpg" alt="Dashboard" width="24%">
+  <img src="docs/model-loader.jpg" alt="Model loader" width="24%">
+  <img src="docs/character-cards.jpg" alt="Character card collection" width="24%">
+</p>
 
-Change the models folder with the cog in the app (saved to settings.json).
+## ✨ Features
 
-## Online features
-Hugging Face downloads, and the Waffler cover (chats through waffler.click).
+| | |
+|---|---|
+| 🎴 **Model loader** | Swipeable card carousel with touch, keyboard and gamepad input, plus in-app downloads from Hugging Face |
+| ⚡ **Pick my model** | One tap for Chat, Code, Think or Quick selects the best installed model |
+| 💬 **Just Chat** | Chat, Write and Code views, code export, agents, tools and protocols |
+| 🕹️ **Arcade** | Memory Match, Card Clash, Boss Battle, Subnet Sprint, Model Duel, Blind Battle, Mini-Games, Tag-Team Story, Roast Me |
+| 🎓 **Education** | Pre-written lessons across IT, science, maths, business, DIY, gardening, wellbeing and more |
+| 📖 **Mimi** | A story bot with read-aloud and chaptered mini books saved as Markdown |
+| 👥 **Players** | Up to 12 profiles with separate XP, cards, chats, books and themes |
+| 🏆 **Progression** | XP, Daily Quests, model unlocks and collectable character cards |
+| 🎨 **Personalisation** | Colour themes, unlockable skins and custom card art |
+| 💾 **Data control** | Backup, restore and a two-step reset |
 
-## Kids, Teens and Adults
-The app asks who is playing first. Set the parent PIN yourself before handing over the device, and write down the recovery code it shows.
+## 🚀 Quick start
 
-- **Kids (8 to 12):** approved standard models only, child-friendly instructions, a word filter, and no downloads, settings, agents, protocols, online Waffler or unlock codes.
-- **Teens (13 to 17):** standard models only and no word filter. No downloads, adding models or online Waffler. A message about self-harm gets the Childline number. The PIN is needed only if the app was last used in Kids Mode.
-- **Adults:** everything. Needs the PIN each time.
+### Linux
 
-Tap Kids before handing the device to a child. This is safer, not childproof: a word list misses things, small models can be wrong, and anyone with access to the files can remove the lock.
+Needs Python 3.12 or newer.
 
-Forgot the PIN? Tap Adults, then "Forgot PIN?", and enter the recovery code. If both are lost, delete `family.json` in the app folder.
+```bash
+git clone https://github.com/irishtechconnect/Miscreant.git
+cd Miscreant
+bash install.sh
+```
 
-## Just Chat
-Switch between Chat, Write and Code views. The conversation and anything half typed stay put; only the tools change. Agents, Office, Tools and Protocols live here.
+The installer fetches llama.cpp if it is missing and adds a launcher. Models folder: `~/A.I./LLM/Models`.
 
-## Mimi, books and cards
-Mimi is an AI story bot. She and her story friends use Qwen3.5 2B when it is there, otherwise another approved standard model, and are filtered in every mode. Mini books are saved as .md files in `Documents/Miscreant Books`, in a folder per mode.
+### Android (Termux)
 
-Character Cards open at 500 XP. Buying spends a separate balance, so lifetime XP and unlocks never drop.
+Install **Termux** and **Termux:Widget** from the same source, then:
 
-## Lessons
-Education answers are in `lessons.json` and ready-made stories in `stories.json`, written in advance so they appear instantly. Story Bots and tutors use your local model, so their answers are not checked. Read aloud uses the voices installed on your device.
+```bash
+pkg install git
+git clone https://github.com/irishtechconnect/Miscreant.git ~/miscreant
+bash ~/miscreant/install-android.sh
+```
 
-## Before publishing
-Confirm you have the rights to all artwork in covers/ and badge.jpg. One dolphin image carries a Venice watermark.
+Add the Miscreant shortcut with Termux:Widget. Allow *Display over other apps* and set battery use to *Unrestricted*. Models folder: `Documents/A.I. - Models`.
+
+### Windows (in testing)
+
+Install Python 3, then double-click `start-windows.bat`. Models folder: `Documents\Miscreant Models`.
+
+> **First run:** set a parent PIN, save the recovery code and create your player. One model download needs an internet connection; local chat then works offline.
+
+## 🧠 Architecture
+
+```mermaid
+flowchart LR
+    UI["Browser UI<br/>HTML, CSS, JavaScript"] -->|"127.0.0.1:8080"| APP["local.py<br/>Python http.server"]
+    APP -->|"127.0.0.1:8081 + API key"| LLM["llama-server<br/>llama.cpp"]
+    LLM --> GGUF[("GGUF models")]
+    APP -.->|optional| HF["Hugging Face<br/>downloads"]
+    APP -.->|"optional, adults"| W["waffler.click"]
+```
+
+| File | Responsibility |
+|---|---|
+| `local.py` | Web server, model scanning, downloads, chat and access control |
+| `kids.py` | Player profiles, PINs, sessions, approved models and content filter |
+| `console.html` | The console interface |
+| `welcome.html` | Player selector, sign-up and PIN recovery |
+| `personas.json` | Per-model personalities |
+| `lessons.json`, `stories.json` | Pre-written Education content and stories |
+| `covers/` | Card art, matched to models by file name |
+
+## 👨‍👩‍👧 Players and access levels
+
+| Level | Sign-in | What it allows |
+|---|---|---|
+| **Kids (8 to 12)** | No PIN | Approved standard models, child-friendly instructions and a word filter. No downloads, settings, agents, protocols, online services or unlock codes |
+| **Teens (13 to 17)** | Optional own PIN | Standard models only, no word filter. No settings, downloads or online services |
+| **Adults** | Parent PIN | Everything |
+
+- Only someone with the parent PIN can add, edit or delete players.
+- All adults share the parent PIN, so adults can open each other's players.
+- A teen without a PIN is asked for the parent PIN if a child played last.
+- Forgot the PIN? Choose an adult, tap **Forgot PIN?** and enter the recovery code. If both are lost, delete `family.json` (this also removes the player list).
+
+## 🔒 Security and privacy
+
+- Both services listen on the loopback address only, and the web server checks the `Host` header.
+- `llama-server` is protected by a random API key.
+- PINs and the recovery code are stored as salted PBKDF2-SHA256 hashes, with a lockout after repeated failures.
+- Session cookies are `HttpOnly` and `SameSite=Strict`.
+- Chats stay on the device. The exceptions that go online are model downloads, links you paste and the optional Waffler character.
+
+> **Safer, not childproof.** A word filter misses things, small models can be wrong, and anyone with access to the device's files can remove the lock.
+
+## 🗺️ Roadmap
+
+- [ ] Finish Windows testing
+- [ ] Windows package and Android APK
+- [ ] Templates: Character Cards, User Cards, Skills, prebuilt Agents and Protocols
+- [ ] Projects folder for organising chat threads
+- [ ] Advanced Mode: sampler settings, formatting, text-to-speech and optional remote API
+
+## 🤝 Credits
+
+- Inference by [llama.cpp](https://github.com/ggml-org/llama.cpp).
+- Models belong to their makers, each under its own licence, including Qwen (Alibaba), Llama (Meta, *Built with Llama*), SmolLM2 (Hugging Face), Phi (Microsoft) and Dolphin (Cognitive Computations). No models are shipped in this repository.
+
+**Licence:** not yet chosen.
+
+---
+
+<p align="center">Built by <a href="https://irishtechconnect.com">Irish Tech Connect</a> ☘️</p>
